@@ -55,6 +55,17 @@ https://:version.:project.pages.dev/*
 /3d/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
+/3d/surfaces/*
+  ! Cache-Control
+  Cache-Control: public, max-age=600
+
+/3d/surfaces/:pattern/*.glb
+  Content-Type: model/gltf-binary
+
+/3d/surfaces/:pattern/*.usdz
+  Content-Type: model/vnd.usdz+zip
+  Content-Disposition: inline
+
 /3d/products/*.usdz
   Content-Type: model/vnd.usdz+zip
   Content-Disposition: inline

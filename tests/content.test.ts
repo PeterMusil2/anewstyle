@@ -109,8 +109,8 @@ describe("hero video", () => {
 
   test("panel AR uses wall anchoring and Android-compatible baked models", async () => {
     const header = await Bun.file("src/components/header/Header.astro").text();
-    const productsComponent = await Bun.file("src/components/sections/Products.astro").text();
-    const cardComponent = await Bun.file("src/components/product/Card.astro").text();
+    const preview = await Bun.file("src/components/product/SurfacePreview.astro").text();
+    const previewClient = await Bun.file("src/lib/surface-preview.ts").text();
 
     expect(PANEL_AR_PLACEMENT).toBe("wall");
     expect(panelArModes()).toBe("webxr quick-look");
@@ -140,13 +140,11 @@ describe("hero video", () => {
     expect(header).not.toContain('id="arRotationControlsTemplate"');
     expect(header).toContain('status === "failed"');
     expect(header).toContain('role="status"');
-    expect(productsComponent).toContain('ar-modes={panelArModes()}');
-    expect(cardComponent).toContain('ar-modes={panelArModes()}');
-    expect(cardComponent).not.toContain("scene-viewer");
-    expect(productsComponent).toContain('data-ar-model={pattern.arModel}');
-    expect(productsComponent).toContain('id="mineral-ar-launch"');
-    expect(productsComponent).toContain('mineralViewer.setAttribute("ios-src", panelArQuickLookModelPath(arModel, false))');
-    expect(productsComponent).toContain('card.dataset.arModel === requestedModel');
+    expect(preview).toContain('ar-modes={panelArModes()}');
+    expect(previewClient).toContain('viewer.toggleAttribute("data-ar-dim-camera", isAndroid && lighting !== "off")');
+    expect(previewClient).toContain('const landscape = orientation.value === "90" && !quickLook;');
+    expect(previewClient).toContain('viewer.iosSrc = surfaceModelPath');
+    expect(previewClient).toContain('destination.searchParams.set("ar-size", size)');
     expect(header).toContain('const handoffRequested = !patternHandoff');
     const sourceModel = readGlb("public/3d/products/Rockfoil_DARKGOLD_3D_vertical.glb");
     const stoneArModel = readGlb(`public${STONE_AR_MODEL_PATH}`);

@@ -1469,23 +1469,24 @@ html[data-panel-category="mineral"] [data-panel-type="stone"] {
     inset 0 0 1.5rem rgb(255 255 255 / 0.18);
 }
 
-.mineral-ar-dialog {
+.surface-preview {
   max-block-size: min(92svh, 58rem);
   overflow: auto;
 }
 
-.mineral-ar-dialog::backdrop {
+.surface-preview::backdrop {
   background: rgb(0 0 0 / 0.82);
   backdrop-filter: blur(6px);
 }
 
-model-viewer.product-3d.mineral-ar-viewer {
+model-viewer.product-3d.surface-preview__viewer {
   inline-size: 100%;
   block-size: min(68svh, 42rem);
 
   @media (width < 48rem) {
-    inline-size: 100%;
-    block-size: min(56svh, 31rem);
+    align-self: stretch;
+    block-size: auto;
+    min-block-size: 12rem;
   }
 }
 
@@ -1515,17 +1516,8 @@ model-viewer.product-3d.mineral-ar-viewer {
   }
 }
 
-/*
- * 3D product viewer inside the Fancybox lightbox. Unlayered on purpose:
- * Fancybox's own stylesheet is unlayered too and must not win.
- */
-.fancybox__content:has(> model-viewer),
 body .fancybox__content {
   --fancybox-content-bg: transparent;
-}
-
-.fancybox__content:has(> model-viewer) {
-  padding: 0;
 }
 
 model-viewer.product-3d {
@@ -1563,21 +1555,4 @@ model-viewer.product-3d[data-loaded] .product-3d__progress {
 @keyframes model-loading {
   from { scale: 0 1; }
   to { scale: 1 1; opacity: 0.4; }
-}
-
-/* AR button (shown by model-viewer only on AR-capable phones). */
-.product-3d__ar {
-  position: absolute;
-  inset-block-end: 1rem;
-  inset-inline-start: 50%;
-  min-block-size: 2.75rem;
-  padding-inline: 1.25rem;
-  border: 1px solid #a38c52;
-  background: #a38c52;
-  font: 800 0.75rem / 1 var(--font-sans);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: #000;
-  translate: -50% 0;
-  cursor: pointer;
 }

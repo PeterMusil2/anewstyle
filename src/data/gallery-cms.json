@@ -1,6 +1,22 @@
 {
   "media": [
     {
+      "media": "/media/images/stone-no-70b-bez-vodoznaku-qo5w",
+      "alt": {
+        "cs": "",
+        "en": ""
+      },
+      "bonus": true,
+      "panorama": false,
+      "hidden": false,
+      "focus": {
+        "x": 48,
+        "y": 50
+      },
+      "width": 1800,
+      "height": 2486
+    },
+    {
       "media": "https://res.cloudinary.com/lukaschylik/video/upload/AnewStyle/Gallery/videos/Video_web_1_v3ngmg",
       "alt": {
         "cs": "",

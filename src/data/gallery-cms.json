@@ -1,22 +1,6 @@
 {
   "media": [
     {
-      "media": "/media/images/stone-no-70b-bez-vodoznaku-qo5w",
-      "alt": {
-        "cs": "",
-        "en": ""
-      },
-      "bonus": true,
-      "panorama": false,
-      "hidden": false,
-      "focus": {
-        "x": 48,
-        "y": 50
-      },
-      "width": 1800,
-      "height": 2486
-    },
-    {
       "media": "https://res.cloudinary.com/lukaschylik/video/upload/AnewStyle/Gallery/videos/Video_web_1_v3ngmg",
       "alt": {
         "cs": "",
@@ -175,6 +159,22 @@
       "height": 2500
     },
     {
+      "media": "/media/images/19-sumawi",
+      "alt": {
+        "cs": "",
+        "en": ""
+      },
+      "bonus": true,
+      "panorama": false,
+      "hidden": false,
+      "focus": {
+        "x": 61,
+        "y": 50
+      },
+      "width": 3720,
+      "height": 5138
+    },
+    {
       "media": "/media/360/360-viz-02-smijsc",
       "alt": {
         "cs": "",
@@ -221,22 +221,6 @@
       "hidden": false,
       "width": 6000,
       "height": 3000
-    },
-    {
-      "media": "/media/images/19-sumawi",
-      "alt": {
-        "cs": "",
-        "en": ""
-      },
-      "bonus": true,
-      "panorama": false,
-      "hidden": false,
-      "focus": {
-        "x": 61,
-        "y": 50
-      },
-      "width": 3720,
-      "height": 5138
     },
     {
       "media": "/media/images/19b-li6e8l",
@@ -1181,6 +1165,22 @@
       },
       "width": 3720,
       "height": 5138
+    },
+    {
+      "media": "/media/images/stone-no-70b-bez-vodoznaku-qo5w",
+      "alt": {
+        "cs": "",
+        "en": ""
+      },
+      "bonus": true,
+      "panorama": false,
+      "hidden": false,
+      "focus": {
+        "x": 48,
+        "y": 50
+      },
+      "width": 1800,
+      "height": 2486
     },
     {
       "media": "/media/images/70b-q8ezbc",

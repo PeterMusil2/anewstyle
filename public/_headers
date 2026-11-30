@@ -1,8 +1,15 @@
+/downloads/*
+  Cache-Control: public, max-age=604800
+
 /downloads/Manual_CZ_AnewStyle_Basic_Deluxe.pdf
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
   Link: <https://anewstyle.cz/downloads/Manual_CZ_AnewStyle_Basic_Deluxe.pdf>; rel="canonical", <https://anewstyle.cz/downloads/Manual_CZ_AnewStyle_Basic_Deluxe.pdf>; rel="alternate"; hreflang="cs", <https://anewstyle.cz/downloads/Manual_EN_AnewStyle_Basic_Deluxe.pdf>; rel="alternate"; hreflang="en", <https://anewstyle.cz/downloads/Manual_CZ_AnewStyle_Basic_Deluxe.pdf>; rel="alternate"; hreflang="x-default"
   X-Robots-Tag: index, follow
 
 /downloads/Manual_EN_AnewStyle_Basic_Deluxe.pdf
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
   Link: <https://anewstyle.cz/downloads/Manual_EN_AnewStyle_Basic_Deluxe.pdf>; rel="canonical", <https://anewstyle.cz/downloads/Manual_CZ_AnewStyle_Basic_Deluxe.pdf>; rel="alternate"; hreflang="cs", <https://anewstyle.cz/downloads/Manual_EN_AnewStyle_Basic_Deluxe.pdf>; rel="alternate"; hreflang="en", <https://anewstyle.cz/downloads/Manual_CZ_AnewStyle_Basic_Deluxe.pdf>; rel="alternate"; hreflang="x-default"
   X-Robots-Tag: index, follow
 
@@ -69,9 +76,6 @@ https://:version.:project.pages.dev/*
 /3d/products/*.usdz
   Content-Type: model/vnd.usdz+zip
   Content-Disposition: inline
-
-/downloads/*
-  Cache-Control: public, max-age=604800
 
 /sw.js
   Cache-Control: no-cache

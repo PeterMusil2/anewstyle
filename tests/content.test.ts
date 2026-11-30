@@ -831,6 +831,26 @@ describe("home section rhythm", () => {
     expect(manuals).toMatch(/<Button href=\{m\.href\}[^>]+target="_blank"[\s\S]+t\("manual\.cardCta"\)/);
   });
 
+  test("manual links retain their public PDF routes and revalidate cached copies", async () => {
+    const [manuals, headerSource] = await Promise.all([
+      Bun.file("src/components/sections/Manuals.astro").text(),
+      Bun.file("public/_headers").text(),
+    ]);
+    const headers = headerSource.replaceAll("\r\n", "\n");
+    const sharedRule = headers.indexOf("/downloads/*\n");
+    expect(sharedRule).toBeGreaterThanOrEqual(0);
+    for (const [locale, page] of [["CZ", "src/pages/manual.astro"], ["EN", "src/pages/en/manual.astro"]]) {
+      const route = `/downloads/Manual_${locale}_AnewStyle_Basic_Deluxe.pdf`;
+      expect(await Bun.file(`public${route}`).slice(0, 5).text()).toBe("%PDF-");
+      expect(manuals).toContain(`href: "${route}"`);
+      expect(await Bun.file(page).text()).toContain(`"${route}"`);
+      const routeStart = headers.indexOf(`${route}\n`);
+      expect(routeStart).toBeGreaterThan(sharedRule);
+      const rule = headers.slice(routeStart).split("\n\n", 1)[0];
+      expect(rule).toContain("! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate");
+    }
+  });
+
   test("uses shared section spacing and alternating brand surfaces on the homepage", async () => {
     const files = [
       ["src/components/sections/HomeShowcase.astro", "home-section-y home-section-divider relative isolate overflow-hidden bg-ink"],

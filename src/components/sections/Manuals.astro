@@ -1,4 +1,5 @@
 ---
+import { statSync } from "node:fs";
 import Picture from "../ui/Picture.astro";
 import Icon from "../icons/Icon.astro";
 import Button from "../ui/Button.astro";
@@ -19,7 +20,6 @@ const manuals =
           href: "/downloads/Manual_CZ_AnewStyle_Basic_Deluxe.pdf",
           badge: "CZ",
           language: t("manual.langCs"),
-          size: "735 KB",
           aria: t("contact.downloadManualCs"),
         },
       ]
@@ -28,7 +28,6 @@ const manuals =
           href: "/downloads/Manual_EN_AnewStyle_Basic_Deluxe.pdf",
           badge: "EN",
           language: t("manual.langEn"),
-          size: "712 KB",
           aria: t("contact.downloadManualEn"),
         },
       ];
@@ -119,7 +118,7 @@ const videos = [
                       <span aria-hidden="true">·</span>
                       <span>PDF</span>
                       <span aria-hidden="true">·</span>
-                      <span>{m.size}</span>
+                      <span>{Math.round(statSync(`public${m.href}`).size / 1024)} KB</span>
                     </span>
                     <Button href={m.href} variant="outline" size="sm" target="_blank" rel="noopener" title={m.aria} class="mt-auto max-w-full whitespace-normal!">
                       <Icon name="pdf" class="size-4 shrink-0" />

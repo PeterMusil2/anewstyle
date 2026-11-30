@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import sharp from "sharp";
 import { getStonePanelSets, PANEL_WIDTH_MM } from "../src/lib/prices";
-import { surfaceModelPath, surfacePanelLayout, surfacePanelOptions, SURFACE_STATES } from "../src/lib/surface-ar";
+import { surfaceModelPath, surfacePanelLayout, surfacePanelOptions, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES } from "../src/lib/surface-ar";
 import { mineralSurfaces, stoneSurfaces, surfaces } from "../src/lib/surface-catalog";
 import { renderSurfaceModel, surfaceModelFaces } from "../src/lib/surface-models";
 import { getStaticPaths } from "../src/pages/3d/surfaces/[pattern]/[file]";
@@ -18,13 +18,28 @@ describe("surface preview and AR", () => {
     expect(markup).not.toContain("products.arReady");
     expect(markup).not.toContain("products.arPhotos");
     expect(markup).toContain('role="status"');
-    expect(markup).toContain('deluxe: t("products.arDeluxeHalo")');
+    expect(markup).toContain('deluxe: t("showcase.btn3")');
     expect(client).toContain('destination.searchParams.set("ar-state", state.value)');
     expect(client).toContain('querySelector<HTMLInputElement>("input:checked")?.value');
     expect(client).toContain('input.value === query.get("ar-size")');
     expect(client).toContain("requestedSize.checked = true");
     expect(client).toContain('showStatus("error")');
     expect(client).toMatch(/viewer\.dataset\.loaded = "";\s+showStatus\(\);/);
+  });
+
+  test("opens a lit portrait model with HALO by default and keeps AR launch outside the scrollable body", async () => {
+    expect(SURFACE_DEFAULT_ORIENTATION).toBe("0");
+    for (const { id } of surfaces) {
+      expect(surfaceModelPath(id, "l", SURFACE_DEFAULT_STATE, "glb")).toEndWith("/l-deluxe-diffuse.glb");
+      expect(surfaceModelPath(id, "l", SURFACE_DEFAULT_STATE, "usdz")).toEndWith("/l-deluxe-diffuse.usdz");
+    }
+    const markup = await Bun.file("src/components/product/SurfacePreview.astro").text();
+    expect(markup).toContain("selected={state === SURFACE_DEFAULT_STATE}");
+    expect(markup).toContain("value={SURFACE_DEFAULT_ORIENTATION} selected");
+    expect(markup).toMatch(/<\/div>\s*<div data-surface-actions hidden[^>]*>\s*<Button data-surface-launch/);
+    const css = await Bun.file("src/styles/effects.css").text();
+    expect(css).toMatch(/\.surface-preview\[open\] \{[\s\S]*?grid-template-rows: auto minmax\(0, 1fr\) auto;/);
+    expect(css).toMatch(/\.surface-preview__body \{[\s\S]*?overflow: auto;/);
   });
 
   test("all patterns have every size, price-list set and lighting state on both platforms", () => {

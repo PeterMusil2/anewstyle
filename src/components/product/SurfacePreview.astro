@@ -3,7 +3,7 @@ import Button from "../ui/Button.astro";
 import Icon from "../icons/Icon.astro";
 import { useTranslations, type Lang } from "../../i18n/utils";
 import { PANEL_AR_PLACEMENT, panelArModes } from "../../lib/panel-ar";
-import { surfacePanelOptions, SURFACE_STATES } from "../../lib/surface-ar";
+import { surfacePanelOptions, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES } from "../../lib/surface-ar";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,14 +14,14 @@ const sizeGroups = [
 ];
 const stateLabels = {
   off: t("showcase.btn1"),
-  on: t("showcase.btn3"),
-  deluxe: t("products.arDeluxeHalo"),
+  on: t("products.arLitWithoutHalo"),
+  deluxe: t("showcase.btn3"),
 };
-const selectClass = "min-h-11 w-full border border-line-strong bg-ink-900 px-2 text-sm font-semibold text-fg";
+const selectClass = "min-h-11 w-full min-w-0 border border-line-strong bg-ink-900 px-2 text-xs font-semibold text-fg sm:text-sm";
 ---
 
 <dialog id="surface-preview" aria-labelledby="surface-preview-title" class="surface-preview m-auto w-[min(96vw,68rem)] max-w-none border border-line-strong bg-ink-900 p-0 text-fg">
-  <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2 sm:px-5">
+  <div class="surface-preview__header flex items-center justify-between gap-3 border-b border-line px-3 py-1 sm:px-5 sm:py-2">
     <h2 id="surface-preview-title" class="min-w-0 text-sm font-black tracking-caps uppercase sm:text-base"></h2>
     <form method="dialog">
       <Button variant="ghost" size="sm" type="submit" class="size-11 px-0!" aria-label={t("products.arClose")}>
@@ -29,7 +29,7 @@ const selectClass = "min-h-11 w-full border border-line-strong bg-ink-900 px-2 t
       </Button>
     </form>
   </div>
-  <div class="grid grid-cols-[minmax(0,1fr)_minmax(5.5rem,26%)] items-start gap-3 p-3 md:grid-cols-[minmax(0,1fr)_minmax(15rem,18rem)] md:gap-5 md:p-5">
+  <div class="surface-preview__body gap-2 p-2 md:gap-4 md:p-5">
     <model-viewer
       alt=""
       loading="eager"
@@ -48,50 +48,50 @@ const selectClass = "min-h-11 w-full border border-line-strong bg-ink-900 px-2 t
       <span slot="progress-bar" class="product-3d__progress"></span>
       <span slot="ar-button" hidden></span>
     </model-viewer>
-    <div class="contents md:grid md:min-w-0 md:gap-3">
-      <fieldset data-surface-sizes class="grid min-w-0 gap-3">
-        <legend class="pb-2 text-xs font-bold text-fg-soft sm:text-sm">{t("products.arFormat")}</legend>
-        {sizeGroups.map(({ label, options }) => (
-          <div class="grid gap-2" role="group" aria-label={label}>
-            <p class="text-xs text-fg-muted" aria-hidden="true">{label}</p>
-            {options.map(({ id, label: size }) => (
-              <label class="flex min-h-11 cursor-pointer items-center gap-1.5 border border-line-strong bg-ink-900 px-1.5 text-xs font-bold text-fg transition-colors hover:border-gold has-checked:border-gold has-checked:bg-gold/12 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold sm:gap-2.5 sm:px-3 sm:text-sm">
-                <input type="radio" name="surface-size" value={id} checked={id === "xxxl"} class="size-4 shrink-0 accent-gold" />
-                {size}
-              </label>
-            ))}
-          </div>
-        ))}
-      </fieldset>
-      <div class="col-span-2 grid min-w-0 gap-3 md:col-span-1">
-        <div class="grid grid-cols-2 gap-2 has-[label[hidden]]:grid-cols-1">
-          <label class="grid gap-1 text-sm font-bold text-fg-soft">
-            {t("showcase.stateLabel")}
-            <select data-surface-state class={selectClass}>
-              {SURFACE_STATES.map((state) => <option value={state} selected={state === "off"}>{stateLabels[state]}</option>)}
-            </select>
-          </label>
-          <label data-surface-orientation-field class="grid gap-1 text-sm font-bold text-fg-soft [&[hidden]]:hidden">
-            {t("header.arOrientation")}
-            <select data-surface-orientation class={selectClass}>
-              <option value="0">{t("header.arPortrait")}</option>
-              <option value="90">{t("header.arLandscape")}</option>
-            </select>
-          </label>
+    <fieldset data-surface-sizes class="surface-preview__sizes grid min-w-0 content-start gap-2">
+      <legend class="pb-1 text-xs font-bold text-fg-soft sm:text-sm">{t("products.arFormat")}</legend>
+      {sizeGroups.map(({ label, options }) => (
+        <div class="grid content-start gap-1.5" role="group" aria-label={label}>
+          <p class="text-xs text-fg-muted" aria-hidden="true">{label}</p>
+          {options.map(({ id, label: size }) => (
+            <label class="flex min-h-11 cursor-pointer items-center gap-1.5 border border-line-strong bg-ink-900 px-1.5 text-xs font-bold text-fg transition-colors hover:border-gold has-checked:border-gold has-checked:bg-gold/12 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold sm:gap-2.5 sm:px-3 sm:text-sm">
+              <input type="radio" name="surface-size" value={id} checked={id === "xxxl"} class="size-4 shrink-0 accent-gold" />
+              {size}
+            </label>
+          ))}
         </div>
-        <Button data-surface-launch size="sm" hidden disabled class="w-full whitespace-normal! [&[hidden]]:hidden">
-          {t("header.btnAr")}
-        </Button>
-        <p
-          data-surface-status
-          role="status"
-          class="text-sm leading-relaxed text-fg-muted empty:sr-only"
-          data-loading={t("products.arLoading")}
-          data-error={t("products.arError")}
-          data-unavailable={t("products.arUnavailable")}
-        ></p>
+      ))}
+    </fieldset>
+    <div class="surface-preview__settings grid min-w-0 content-start gap-2">
+      <div class="grid min-w-0 items-end gap-2 sm:grid-cols-2 sm:has-[label[hidden]]:grid-cols-1">
+        <label class="grid min-w-0 gap-1 text-xs font-bold text-fg-soft sm:text-sm">
+          {t("showcase.stateLabel")}
+          <select data-surface-state class={selectClass}>
+            {SURFACE_STATES.map((state) => <option value={state} selected={state === SURFACE_DEFAULT_STATE}>{stateLabels[state]}</option>)}
+          </select>
+        </label>
+        <label data-surface-orientation-field class="grid min-w-0 gap-1 text-xs font-bold text-fg-soft [&[hidden]]:hidden sm:text-sm">
+          {t("header.arOrientation")}
+          <select data-surface-orientation class={selectClass}>
+            <option value={SURFACE_DEFAULT_ORIENTATION} selected>{t("header.arPortrait")}</option>
+            <option value="90">{t("header.arLandscape")}</option>
+          </select>
+        </label>
       </div>
+      <p
+        data-surface-status
+        role="status"
+        class="text-xs leading-relaxed text-fg-muted empty:sr-only sm:text-sm"
+        data-loading={t("products.arLoading")}
+        data-error={t("products.arError")}
+        data-unavailable={t("products.arUnavailable")}
+      ></p>
     </div>
+  </div>
+  <div data-surface-actions hidden class="flex justify-end border-t border-line px-2 py-2 [&[hidden]]:hidden sm:px-5">
+    <Button data-surface-launch size="sm" disabled class="w-full whitespace-normal! sm:w-auto">
+      {t("header.btnAr")}
+    </Button>
   </div>
 </dialog>
 

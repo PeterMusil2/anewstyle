@@ -69,7 +69,7 @@
   "products.arFormat": "Size or set",
   "products.arSingle": "Single panel",
   "products.arSet": "Panel set",
-  "products.arDeluxeHalo": "DELUXE · HALO",
+  "products.arLitWithoutHalo": "Lit without HALO",
   "products.arClose": "Close preview",
   "products.arLoading": "Loading the panel and selected texture…",
   "products.arError": "The preview could not be loaded. Close this window and try opening the pattern again.",

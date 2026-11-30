@@ -9,7 +9,7 @@ import {
   shouldOpenArInSamsungInternet,
   waitForArAvailability,
 } from "./panel-ar";
-import { surfaceModelPath, SURFACE_STATES } from "./surface-ar";
+import { surfaceModelPath, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES } from "./surface-ar";
 
 function waitForSurface(viewer: ModelViewerElement, path: string, signal: AbortSignal) {
   if (viewer.src === path && viewer.loaded) return Promise.resolve();
@@ -50,9 +50,10 @@ export function initSurfacePreview() {
   const state = dialog.querySelector<HTMLSelectElement>("[data-surface-state]");
   const orientation = dialog.querySelector<HTMLSelectElement>("[data-surface-orientation]");
   const orientationField = dialog.querySelector<HTMLElement>("[data-surface-orientation-field]");
+  const actions = dialog.querySelector<HTMLElement>("[data-surface-actions]");
   const launch = dialog.querySelector<HTMLButtonElement>("[data-surface-launch]");
   const status = dialog.querySelector<HTMLElement>("[data-surface-status]");
-  if (!viewer || !title || !sizes || !state || !orientation || !orientationField || !launch || !status) return;
+  if (!viewer || !title || !sizes || !state || !orientation || !orientationField || !actions || !launch || !status) return;
   dialog.dataset.ready = "";
 
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-surface-pattern]"));
@@ -63,6 +64,7 @@ export function initSurfacePreview() {
   const samsung = shouldOpenArInSamsungInternet(userAgent, location.search);
   const mobileAr = isAndroid || quickLook;
   orientationField.hidden = quickLook;
+  actions.hidden = !mobileAr;
 
   let selected: HTMLButtonElement | undefined;
   let pending: AbortController | undefined;
@@ -79,11 +81,10 @@ export function initSurfacePreview() {
     const request = new AbortController();
     pending = request;
     const { signal } = request;
-    const lighting = SURFACE_STATES.find((choice) => choice === state.value) ?? "off";
+    const lighting = SURFACE_STATES.find((choice) => choice === state.value) ?? SURFACE_DEFAULT_STATE;
     const landscape = orientation.value === "90" && !quickLook;
     const path = surfaceModelPath(pattern, size, lighting, "glb", landscape);
     launch.disabled = true;
-    launch.hidden = !mobileAr;
     showStatus("loading");
 
     try {
@@ -117,10 +118,15 @@ export function initSurfacePreview() {
     title.textContent = button.dataset.patternTitle ?? "";
     viewer.setAttribute("alt", title.textContent);
     if (!dialog.open) dialog.showModal();
+    dialog.querySelector(".surface-preview__body")?.scrollTo(0, 0);
     void prepare();
   };
 
-  buttons.forEach((button) => button.addEventListener("click", () => open(button)));
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    state.value = SURFACE_DEFAULT_STATE;
+    orientation.value = SURFACE_DEFAULT_ORIENTATION;
+    open(button);
+  }));
   [sizes, state, orientation].forEach((control) => control.addEventListener("change", () => void prepare()));
 
   launch.addEventListener("click", () => {

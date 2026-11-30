@@ -2,8 +2,10 @@ import { getStonePanelSets, PANEL_WIDTH_MM, type SizeKey } from "./prices";
 
 export const SURFACE_PANEL_HEIGHT_MM = 2400;
 export const SURFACE_SET_GAP_MM = 50;
-export const SURFACE_STATES = ["off", "on", "deluxe"] as const;
+export const SURFACE_STATES = ["off", "deluxe", "on"] as const;
 export type SurfaceState = (typeof SURFACE_STATES)[number];
+export const SURFACE_DEFAULT_STATE = "deluxe" satisfies SurfaceState;
+export const SURFACE_DEFAULT_ORIENTATION = "0";
 
 export const surfacePanelOptions = [
   ...(["l", "xl", "xxl", "xxxl"] as const).map((size) => ({

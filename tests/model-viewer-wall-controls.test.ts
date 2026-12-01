@@ -97,6 +97,24 @@ describe("model-viewer wall perspective control", () => {
     expect(clears).toEqual([0, 1]);
   });
 
+  test("disables the projected WebXR shadow only for panels with a baked Halo", () => {
+    const code = customizeModelViewerAr(rendererSource, rendererId)!.code;
+    const updates = code.match(/^\s*(?:scene|this\.presentedScene)\.setShadowIntensity\(.*\);/gm)!;
+    const renderUpdates = new Function("scene", "intensity", `const AR_SHADOW_INTENSITY = 0.8;${updates.join("\n")}`);
+    const levels: number[] = [];
+    let hasHalo = true;
+    const scene = {
+      element: { hasAttribute: (name: string) => hasHalo && name === "data-ar-baked-halo" },
+      setShadowIntensity: (level: number) => levels.push(level),
+    };
+
+    renderUpdates.call({ presentedScene: scene }, scene, 0.35);
+    expect(levels.splice(0)).toEqual([0, 0, 0.35, 0, 0, 0, 0]);
+    hasHalo = false;
+    renderUpdates.call({ presentedScene: scene }, scene, 0.35);
+    expect(levels).toEqual([0.01, 0.01, 0.35, 0.8, 0.8, 0.8, 0.8]);
+  });
+
   test("is limited to model-viewer AR modules and fails loudly on drift", () => {
     expect(customizeModelViewerAr("export {};", "/src/app.js")).toBeNull();
     expect(modelViewerWallControlsPlugin().enforce).toBe("pre");

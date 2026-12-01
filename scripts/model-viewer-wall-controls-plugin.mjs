@@ -223,7 +223,15 @@ function customizeArRenderer(code) {
   for (const [source, replacement] of edits) {
     transformed = replaceRequired(transformed, source, replacement, "ARRenderer");
   }
-  return transformed;
+  // The projected XR shadow uses a depth material without the Halo texture's
+  // alpha. It would turn the wall spill around a DELUXE panel into a black cast.
+  // Scope this to the shadow levels set during AR, leaving session cleanup intact.
+  const arShadowUpdates = /\b(scene|this\.presentedScene)\.setShadowIntensity\((0\.01|AR_SHADOW_INTENSITY)\)/g;
+  if ([...transformed.matchAll(arShadowUpdates)].length !== 6) {
+    throw new Error("Unsupported model-viewer ARRenderer: changed AR shadow updates");
+  }
+  return transformed.replace(arShadowUpdates, (_match, scene, intensity) =>
+    `${scene}.setShadowIntensity(${scene}.element.hasAttribute('data-ar-baked-halo') ? 0 : ${intensity})`);
 }
 
 function customizeXrMenu(code) {

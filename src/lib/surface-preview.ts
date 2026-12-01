@@ -94,6 +94,7 @@ export function initSurfacePreview() {
 
       viewer.setAttribute("ar-placement", panelArPlacementForDevice(userAgent, maxTouchPoints));
       viewer.toggleAttribute("data-ar-dim-camera", isAndroid && lighting !== "off");
+      viewer.toggleAttribute("data-ar-baked-halo", isAndroid && lighting === "deluxe");
       if (quickLook) viewer.iosSrc = surfaceModelPath(pattern, size, lighting, "usdz");
       if (!viewer.loaded || viewer.src !== path) delete viewer.dataset.loaded;
       await waitForSurface(viewer, path, signal);

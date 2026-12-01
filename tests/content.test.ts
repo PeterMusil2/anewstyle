@@ -142,6 +142,7 @@ describe("hero video", () => {
     expect(header).toContain('role="status"');
     expect(preview).toContain('ar-modes={panelArModes()}');
     expect(previewClient).toContain('viewer.toggleAttribute("data-ar-dim-camera", isAndroid && lighting !== "off")');
+    expect(previewClient).toContain('viewer.toggleAttribute("data-ar-baked-halo", isAndroid && lighting === "deluxe")');
     expect(previewClient).toContain('const landscape = orientation.value === "90" && !quickLook;');
     expect(previewClient).toContain('viewer.iosSrc = surfaceModelPath');
     expect(previewClient).toContain('destination.searchParams.set("ar-size", size)');

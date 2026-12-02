@@ -1,6 +1,7 @@
 import sharp from "sharp";
 
-const spread = 0.165;
+// Match the approved DELUXE light spill in the shop's AR model.
+const spread = 0.10;
 const rampStart = 0.375;
 const rampEnd = 1 - rampStart;
 const textureSize = 128;
@@ -37,15 +38,11 @@ export function panelHaloTexture() {
       const dx = distanceFromEdge(x / (textureSize - 1));
       const dy = distanceFromEdge(y / (textureSize - 1));
       const distance = Math.hypot(dx, dy) * spread;
-      const tail = Math.max(0, Math.min(1, (spread - distance) / 0.04));
-      // A subdued reflection near the frame blends into the broader wall spill.
-      const near = 0.15 * Math.exp(-((distance / 0.048) ** 2) - distance / 0.042);
-      const wide = 0.14 * Math.exp(-((distance / 0.1) ** 2) - distance / 0.082);
-      const opacity = (near + wide) * tail ** 2 * (3 - 2 * tail);
+      const opacity = 0.68 * Math.max(0, 1 - distance / spread) ** 2;
       const offset = (y * textureSize + x) * 4;
-      pixels[offset] = 244;
-      pixels[offset + 1] = 190;
-      pixels[offset + 2] = 135;
+      pixels[offset] = 255;
+      pixels[offset + 1] = 125;
+      pixels[offset + 2] = 38;
       pixels[offset + 3] = Math.round(255 * opacity);
     }
   }

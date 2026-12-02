@@ -35,6 +35,9 @@ describe("surface preview and AR", () => {
     expect(client).toContain('querySelector<HTMLInputElement>("input:checked")?.value');
     expect(client).toContain('input.value === query.get("ar-size")');
     expect(client).toContain("requestedSize.checked = true");
+    expect(client).toContain('const revision = lighting === "deluxe" ? "?v=shop-halo-1" : "";');
+    expect(client).toContain('surfaceModelPath(pattern, size, lighting, "glb", landscape) + revision');
+    expect(client).toContain('surfaceModelPath(pattern, size, lighting, "usdz", false, finish) + revision');
     expect(client).toContain('showStatus("error")');
     expect(client).toMatch(/viewer\.dataset\.loaded = "";\s+showStatus\(\);/);
   });
@@ -48,6 +51,7 @@ describe("surface preview and AR", () => {
     const markup = await Bun.file("src/components/product/SurfacePreview.astro").text();
     expect(markup).toContain("selected={state === SURFACE_DEFAULT_STATE}");
     expect(markup).toContain("value={SURFACE_DEFAULT_ORIENTATION} selected");
+    expect(markup).toContain("selected={code === SURFACE_DEFAULT_FRAME}");
     expect(markup).toMatch(/<\/div>\s*<div data-surface-actions hidden[^>]*>\s*<Button data-surface-launch/);
     const css = await Bun.file("src/styles/effects.css").text();
     expect(css).toMatch(/\.surface-preview\[open\] \{[\s\S]*?grid-template-rows: auto minmax\(0, 1fr\) auto;/);
@@ -80,6 +84,7 @@ describe("surface preview and AR", () => {
   });
 
   test("validates the shop frame codes and converts sRGB swatches to linear model colors", () => {
+    expect(SURFACE_DEFAULT_FRAME).toBe("9005");
     expect(SURFACE_FRAME_COLORS).toEqual({
       "9005": "#090909", "140M": "#b09e7e", "150M": "#ab978a", "260M": "#a38c52", "280M": "#b28740",
     });
@@ -160,15 +165,15 @@ describe("surface preview and AR", () => {
         for (const [index, { left, right }] of layout.panels.entries()) {
           const ring = deluxe.halo.slice(index * 8, index * 8 + 8);
           const points = ring.flatMap((face) => face.points);
-          expect(Math.min(...points.map(([x]) => x))).toBeLessThan(left / 1000);
-          expect(Math.max(...points.map(([x]) => x))).toBeGreaterThan(right / 1000);
+          expect(Math.min(...points.map(([x]) => x))).toBeCloseTo(left / 1000 - 0.1);
+          expect(Math.max(...points.map(([x]) => x))).toBeCloseTo(right / 1000 + 0.1);
           expect(points.every(([, , z]) => z > rear && z < 0)).toBe(true);
         }
       }
     }
   });
 
-  test("DELUXE GLB keeps the front light texture and adds one transparent Halo texture", async () => {
+  test("DELUXE GLB keeps the front light texture and matches the shop's amber Halo gradient", async () => {
     const decode = (bytes: Buffer) => {
       const length = bytes.readUInt32LE(12);
       const json = JSON.parse(bytes.toString("utf8", 20, 20 + length));
@@ -187,14 +192,17 @@ describe("surface preview and AR", () => {
     expect(deluxe.image(0).equals(on.image(0))).toBe(true);
     const { data, info } = await sharp(deluxe.image(1)).raw().toBuffer({ resolveWithObject: true });
     expect(info.channels).toBe(4);
-    const alphaAt = (fraction: number) =>
-      data[(Math.floor(info.height / 2) * info.width + Math.round(fraction * (info.width - 1))) * info.channels + 3];
-    // The bright spot is kept below a third opacity and the wider spill fades to zero.
-    expect(alphaAt(0.625)).toBeGreaterThan(60);
-    expect(alphaAt(0.625)).toBeLessThan(85);
-    expect(alphaAt(0.78)).toBeGreaterThan(7);
-    expect(alphaAt(0.78)).toBeLessThan(alphaAt(0.7));
-    expect(alphaAt(1)).toBe(0);
+    const pixelAt = (fraction: number) => {
+      const offset = (Math.floor(info.height / 2) * info.width + Math.round(fraction * (info.width - 1))) * info.channels;
+      return [...data.subarray(offset, offset + 4)];
+    };
+    expect(pixelAt(0.5)).toEqual([255, 125, 38, 173]);
+    // The border ramp occupies the final three-eighths of the texture.
+    expect(pixelAt(0.625)[3]).toBeGreaterThan(165);
+    expect(pixelAt(0.71875)[3]).toBeGreaterThan(90);
+    expect(pixelAt(0.8125)[3]).toBeLessThan(50);
+    expect(pixelAt(0.8125)[3]).toBeGreaterThan(35);
+    expect(pixelAt(1)[3]).toBe(0);
   });
 
   test("emits a metre-scale GLB with an embedded texture and unlit decor", async () => {

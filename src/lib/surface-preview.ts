@@ -96,7 +96,9 @@ export function initSurfacePreview() {
     const lighting = SURFACE_STATES.find((choice) => choice === state.value) ?? SURFACE_DEFAULT_STATE;
     const finish = surfaceFrame(frame.value);
     const landscape = orientation.value === "90" && !quickLook;
-    const path = surfaceModelPath(pattern, size, lighting, "glb", landscape);
+    // Phones that opened the earlier preview may still have the weaker HALO cached.
+    const revision = lighting === "deluxe" ? "?v=shop-halo-1" : "";
+    const path = surfaceModelPath(pattern, size, lighting, "glb", landscape) + revision;
     launch.disabled = true;
     showStatus("loading");
 
@@ -108,7 +110,7 @@ export function initSurfacePreview() {
       viewer.setAttribute("ar-placement", panelArPlacementForDevice(userAgent, maxTouchPoints));
       viewer.toggleAttribute("data-ar-dim-camera", isAndroid && lighting !== "off");
       viewer.toggleAttribute("data-ar-baked-halo", isAndroid && lighting === "deluxe");
-      if (quickLook) viewer.iosSrc = surfaceModelPath(pattern, size, lighting, "usdz", false, finish);
+      if (quickLook) viewer.iosSrc = surfaceModelPath(pattern, size, lighting, "usdz", false, finish) + revision;
       if (!viewer.loaded || viewer.src !== path) delete viewer.dataset.loaded;
       await waitForSurface(viewer, path, signal);
       if (signal.aborted || !dialog.open) return;

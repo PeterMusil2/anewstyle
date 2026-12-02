@@ -19,7 +19,16 @@ sharp.concurrency(1);
 const ROOT = path.join(process.cwd(), "public");
 const OUT = path.join(ROOT, "_img");
 const MANIFEST = path.join(process.cwd(), "src", "data", "image-manifest.json");
-const FOLDERS = ["images/poradna", "images/products", "images/showcase", "images/before-after", "images/backgrounds", "images/technologies", "images/patterns", "downloads/Manual_AnewStyle_Basic_Deluxe.jpg"];
+const panelHeroes = await Promise.all(["stone", "mineral"].map(async (category) =>
+  JSON.parse(await readFile(path.join(process.cwd(), "src", "data", `${category}-hero.json`), "utf8"))
+));
+const heroPosters = new Set([
+  "images/hero/hero-poster-1280.webp",
+  ...panelHeroes.map(({ poster }) => poster)
+    .filter((poster) => poster.startsWith("/images/hero/"))
+    .map((poster) => poster.slice(1)),
+]);
+const FOLDERS = ["images/poradna", "images/products", "images/showcase", "images/before-after", "images/backgrounds", "images/technologies", "images/patterns", "downloads/Manual_AnewStyle_Basic_Deluxe.jpg", ...heroPosters];
 const WIDTHS = [400, 640, 960, 1280];
 // AVIF encoding is the slow part of a build; effort 3 is a good size/speed
 // trade-off and outputs are reused across builds (they are committed).

@@ -68,11 +68,11 @@ describe("hero video", () => {
     expect(header).toContain('home || !panelCategory ? undefined : panelCategory === "mineral" ? mineralHero : stoneHero');
     expect(header).toContain("data-panel-video-mobile={panelHero?.videoMobile}");
     expect(header).toContain("data-panel-video-desktop={panelHero?.videoDesktop}");
-    expect(header).toContain("src={panelHero.poster}");
+    expect(header).toContain('src={panelHero?.poster ?? "/images/hero/hero-poster-1280.webp"}');
     expect(header).toContain("const source = isMobile ? videoMobile : videoDesktop");
     expect(stoneHero.videoDesktop).toBe("/videos/anewstyle-deluxe-day-night-v20-web.mp4");
     expect(mineralHero.videoDesktop).toBe("/videos/anewstyle-mineral-deluxe-day-night-v20-v2-web.mp4");
-    expect(header).toMatch(/class="hero-media absolute inset-0[^"]*"[^>]*>[\s\S]+src=\{panelHero.poster\}[\s\S]+id="headerVideo"[^>]+><\/video>\s*<\/div>/);
+    expect(header).toMatch(/class="hero-media absolute inset-0[^"]*"[^>]*>[\s\S]+<Picture\b[\s\S]+id="headerVideo"[^>]+><\/video>\s*<\/div>/);
     expect(header).toMatch(/@media \(max-width: 560px\) \{\s*\.hero-media \{[^}]+block-size: 82svh/);
     expect(header.match(/\.hero-media\s*\{/g)).toHaveLength(1);
     expect(stoneHero.videoMobile.endsWith("-mobile-wide-v2.mp4")).toBe(true);
@@ -81,6 +81,35 @@ describe("hero video", () => {
       expect(hero.videoMobile).not.toBe(hero.videoDesktop);
       for (const asset of Object.values(hero)) expect(publicFile(asset)).toBe(true);
     }
+  });
+
+  test("all three hero posters have generated responsive sizes and priority over video", () => {
+    const header = readFileSync("src/components/header/Header.astro", "utf8");
+    const posters = ["/images/hero/hero-poster-1280.webp", stoneHero.poster, mineralHero.poster] as const;
+    for (const poster of posters) {
+      const { avif, webp } = imageManifest[poster];
+      for (const variants of [avif, webp]) {
+        expect(variants.map(([, width]) => width)).toEqual([400, 640, 960, 1280]);
+        for (const [file] of variants) expect(publicFile(file as string)).toBe(true);
+      }
+    }
+    expect(header).toMatch(/<Picture\s[^>]*sizes="100vw"[^>]*loading="eager"[^>]*fetchpriority="high"/);
+    const video = header.match(/<video\s[^>]*id="headerVideo"[^>]*>/)?.[0];
+    expect(video).toContain('preload="none"');
+    expect(video).not.toMatch(/\s(?:src=|autoplay\b)/);
+  });
+
+  test("the hero assigns its source only when visible and after a direct section jump", () => {
+    const header = readFileSync("src/components/header/Header.astro", "utf8");
+    const setup = header.slice(header.indexOf("function initHeaderVideo"), header.indexOf("function initHeader()"));
+    expect(setup).toContain("let inView = false");
+    expect(setup).toMatch(/const play = async \(retryAfterPause = true\) => \{\s*if \([^\n]*!inView[^\n]*waitingForSection[^\n]*\) return;[\s\S]+video\.src = source;\s*await video\.play\(\)/);
+    expect(setup.match(/video\.src\s*=/g)).toHaveLength(1);
+    expect(setup).toContain("entry.intersectionRatio >= 0.05");
+    expect(setup).toMatch(/let waitingForSection = !!fragment && !fragment\.contains\(video\)/);
+    expect(setup).toMatch(/if \(inView\) void play\(\);\s*else \{\s*waitingForSection = false;\s*video\.pause\(\)/);
+    expect(setup).toContain('(prefers-reduced-motion: reduce)');
+    expect(setup).toMatch(/retryAfterPause && error instanceof DOMException && error\.name === "AbortError"[\s\S]+if \(interrupted\) void play\(false\)/);
   });
 
   test("mineral mobile hero has the AR CTA and its default mineral texture", () => {

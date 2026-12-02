@@ -3,9 +3,11 @@ import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
 import { illustrateAdvice } from "../lib/advice-illustrations";
 import Layout from "../layouts/Layout.astro";
 import AdviceCards from "../components/sections/AdviceCards.astro";
+import Icon from "../components/icons/Icon.astro";
 import Picture from "../components/ui/Picture.astro";
 import Button from "../components/ui/Button.astro";
-import { advicePath, articles, articlePath } from "../lib/advice";
+import { useTranslations } from "../i18n/utils";
+import { advicePath, articles, articlePath, getMountingVideo } from "../lib/advice";
 
 export const getStaticPaths = () => articles.map((article) => ({ params: { advice: article.slug }, props: { article } }));
 const { article } = Astro.props;
@@ -16,11 +18,14 @@ const path = articlePath(article.slug);
 const site = Astro.site ?? Astro.url;
 const url = new URL(path, site).href;
 const organizationId = new URL("/#organization", site).href;
-const video = article.slug === "montaz-sviticiho-kamenneho-panelu"
-  ? { "@type": "VideoObject", name: "Montáž svítícího panelu Anew Style",
-      description: article.videoDescription?.trim() || "Montáž svítícího panelu Anew Style",
-      thumbnailUrl: new URL("/images/poradna/montaz-video-frame.webp", site).href,
-      contentUrl: new URL("/videos/montaz-panelu.mp4", site).href,
+const t = useTranslations("cs");
+const mountingVideo = getMountingVideo(article);
+const mountingVideoTitle = "Montáž svítícího panelu Anew Style";
+const video = mountingVideo && !mountingVideo.youtube
+  ? { "@type": "VideoObject", name: mountingVideoTitle,
+      description: article.videoDescription?.trim() || mountingVideoTitle,
+      thumbnailUrl: new URL(mountingVideo.thumbnail, site).href,
+      contentUrl: new URL(mountingVideo.source, site).href,
       // First successful public deployment of this video: Cloudflare Pages check 136554751776.
       uploadDate: "2026-11-20T21:38:36+01:00",
       duration: "PT25.76S",
@@ -48,7 +53,18 @@ const actions = {
     </header>
     <Picture src={article.image} alt={article.imageAlt} sizes="(min-width: 1024px) 384px, 92vw" class="block h-auto w-full max-w-4xl lg:max-h-72 lg:object-contain lg:object-right" />
     </div>
-    {video && <video controls playsinline preload="none" poster={video.thumbnailUrl.replace(site.origin, "")} src="/videos/montaz-panelu.mp4" aria-label={video.name} class="aspect-[9/16] w-full max-w-80 bg-ink" />}
+    {mountingVideo?.youtube && (
+      <div class="grid w-full max-w-80 justify-items-start gap-3">
+        <Picture src={mountingVideo.thumbnail} alt="" sizes="(max-width: 24rem) 92vw, 320px" class="block aspect-[9/16] w-full bg-ink object-cover" />
+        <Button href={mountingVideo.youtube.watchUrl} variant="outline" size="sm" target="_blank" rel="noopener" class="max-w-full whitespace-normal!">
+          <Icon name="play" class="size-4 shrink-0" />
+          {t("manual.playOnYouTube")}
+        </Button>
+      </div>
+    )}
+    {mountingVideo && !mountingVideo.youtube && (
+      <video controls playsinline preload="none" poster={mountingVideo.thumbnail} src={mountingVideo.source} aria-label={mountingVideoTitle} class="aspect-[9/16] w-full max-w-80 bg-ink" />
+    )}
     <article class="guide-body min-w-0 leading-relaxed" set:html={illustratedBody} />
     <div class="flex flex-wrap gap-3">
       {(actions[article.slug] ?? []).map(([label, href], index) => <Button href={href} variant={index === 0 ? "primary" : "outline"}>{label}</Button>)}

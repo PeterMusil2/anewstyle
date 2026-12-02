@@ -2438,5 +2438,125 @@
     1280
    ]
   ]
+ },
+ "/images/hero/hero-poster-1280.webp": {
+  "width": 1280,
+  "height": 720,
+  "avif": [
+   [
+    "/_img/images/hero/hero-poster-1280-400.avif",
+    400
+   ],
+   [
+    "/_img/images/hero/hero-poster-1280-640.avif",
+    640
+   ],
+   [
+    "/_img/images/hero/hero-poster-1280-960.avif",
+    960
+   ],
+   [
+    "/_img/images/hero/hero-poster-1280-1280.avif",
+    1280
+   ]
+  ],
+  "webp": [
+   [
+    "/_img/images/hero/hero-poster-1280-400.webp",
+    400
+   ],
+   [
+    "/_img/images/hero/hero-poster-1280-640.webp",
+    640
+   ],
+   [
+    "/_img/images/hero/hero-poster-1280-960.webp",
+    960
+   ],
+   [
+    "/_img/images/hero/hero-poster-1280-1280.webp",
+    1280
+   ]
+  ]
+ },
+ "/images/hero/hero-poster-stone-v20.webp": {
+  "width": 1280,
+  "height": 720,
+  "avif": [
+   [
+    "/_img/images/hero/hero-poster-stone-v20-400.avif",
+    400
+   ],
+   [
+    "/_img/images/hero/hero-poster-stone-v20-640.avif",
+    640
+   ],
+   [
+    "/_img/images/hero/hero-poster-stone-v20-960.avif",
+    960
+   ],
+   [
+    "/_img/images/hero/hero-poster-stone-v20-1280.avif",
+    1280
+   ]
+  ],
+  "webp": [
+   [
+    "/_img/images/hero/hero-poster-stone-v20-400.webp",
+    400
+   ],
+   [
+    "/_img/images/hero/hero-poster-stone-v20-640.webp",
+    640
+   ],
+   [
+    "/_img/images/hero/hero-poster-stone-v20-960.webp",
+    960
+   ],
+   [
+    "/_img/images/hero/hero-poster-stone-v20-1280.webp",
+    1280
+   ]
+  ]
+ },
+ "/images/hero/hero-poster-mineral-deluxe-v2.webp": {
+  "width": 1280,
+  "height": 720,
+  "avif": [
+   [
+    "/_img/images/hero/hero-poster-mineral-deluxe-v2-400.avif",
+    400
+   ],
+   [
+    "/_img/images/hero/hero-poster-mineral-deluxe-v2-640.avif",
+    640
+   ],
+   [
+    "/_img/images/hero/hero-poster-mineral-deluxe-v2-960.avif",
+    960
+   ],
+   [
+    "/_img/images/hero/hero-poster-mineral-deluxe-v2-1280.avif",
+    1280
+   ]
+  ],
+  "webp": [
+   [
+    "/_img/images/hero/hero-poster-mineral-deluxe-v2-400.webp",
+    400
+   ],
+   [
+    "/_img/images/hero/hero-poster-mineral-deluxe-v2-640.webp",
+    640
+   ],
+   [
+    "/_img/images/hero/hero-poster-mineral-deluxe-v2-960.webp",
+    960
+   ],
+   [
+    "/_img/images/hero/hero-poster-mineral-deluxe-v2-1280.webp",
+    1280
+   ]
+  ]
  }
 }

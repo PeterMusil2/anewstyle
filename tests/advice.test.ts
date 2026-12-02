@@ -1,6 +1,6 @@
 import { illustrateAdvice } from "../src/lib/advice-illustrations";
 import { expect, test } from "bun:test";
-import { articles, articlePath, isAdvicePath } from "../src/lib/advice";
+import { articles, articlePath, getMountingVideo, isAdvicePath } from "../src/lib/advice";
 import { getSiteData } from "../src/lib/site-data";
 import materialOverview from "../src/data/material-overview.json";
 
@@ -26,6 +26,38 @@ test("mounting video uses the editable description without assigning a material"
   expect(page).toContain("description: article.videoDescription");
   expect(page).not.toContain("Ukázka instalace svítícího kamenného panelu");
   expect(cms).toContain("name: videoDescription");
+});
+
+test("the mounting article uses its local video until a valid YouTube link is supplied", async () => {
+  const article = articles.find(({ slug }) => slug === "montaz-sviticiho-kamenneho-panelu")!;
+  const fallback = getMountingVideo({ ...article, videoYoutubeUrl: undefined })!;
+  expect(fallback.youtube).toBeNull();
+  if (article.videoYoutubeUrl?.trim()) expect(getMountingVideo(article)?.youtube).not.toBeNull();
+  expect(Bun.file(`public${fallback.thumbnail}`).size).toBeGreaterThan(0);
+  expect(Bun.file(`public${fallback.source}`).size).toBeGreaterThan(0);
+  expect(getMountingVideo({ ...article, videoYoutubeUrl: "not a URL" })).toEqual(fallback);
+
+  const videoYoutubeUrl = "https://youtu.be/AbCdE1234_-";
+  expect(getMountingVideo({ ...article, videoYoutubeUrl })).toEqual({
+    ...fallback,
+    youtube: {
+      id: "AbCdE1234_-",
+      watchUrl: "https://www.youtube.com/watch?v=AbCdE1234_-",
+      embedUrl: "https://www.youtube-nocookie.com/embed/AbCdE1234_-",
+    },
+  });
+  expect(getMountingVideo({ slug: "slim-basic-deluxe", videoYoutubeUrl })).toBeNull();
+
+  const [page, cms] = await Promise.all([
+    Bun.file("src/pages/[advice].astro").text(),
+    Bun.file("public/admin/config.yml").text(),
+  ]);
+  expect(page).toContain("mountingVideo && !mountingVideo.youtube");
+  expect(page).toContain('preload="none" poster={mountingVideo.thumbnail} src={mountingVideo.source}');
+  expect(page).toContain("href={mountingVideo.youtube.watchUrl}");
+  expect(page).toContain('t("manual.playOnYouTube")');
+  expect(page).not.toContain("<iframe");
+  expect(cms).toContain("name: videoYoutubeUrl");
 });
 
 test("the three Czech guides have independent routes and public editorial content", () => {

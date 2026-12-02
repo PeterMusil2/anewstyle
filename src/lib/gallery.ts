@@ -39,10 +39,11 @@ export interface GalleryItem {
   fullSrcset?: string;
 }
 
-// Video delivery – the same transformations Cloudinary served before, so no
-// new derivatives (credits) are created.
+// Video playback stays at its existing rendition. The posters use the same
+// frame at several widths so the gallery can request smaller images.
 const VIDEO = /^https:\/\/res\.cloudinary\.com\/([^/]+)\/video\/upload\/(?:[^/]*,[^/]*\/)*(?:v\d+\/)?(.+?)(?:\.[a-z0-9]+)?(?:\?.*)?$/i;
 const VIDEO_THUMB_WIDTH = 800;
+const VIDEO_THUMB_WIDTHS = [400, 640, VIDEO_THUMB_WIDTH] as const;
 const VIDEO_FULL_WIDTH = 1280;
 
 /** Tile files stop here: a 2-column tile is ~800 CSS px, ×2 for retina. */
@@ -69,11 +70,17 @@ function buildItem(entry: CmsEntry): GalleryItem | null {
   if (video) {
     const [, cloud, id] = video;
     const root = `https://res.cloudinary.com/${cloud}/video/upload`;
+    const poster = (width: number) => `${root}/c_limit,q_auto,w_${width}/v1/${id}.jpg`;
     return {
       ...base,
       type: "video",
       orientation: "landscape",
-      tile: { src: `${root}/c_limit,q_auto,w_${VIDEO_THUMB_WIDTH}/v1/${id}.jpg`, width: 800, height: 450 },
+      tile: {
+        src: poster(VIDEO_THUMB_WIDTH),
+        srcset: VIDEO_THUMB_WIDTHS.map((width) => `${poster(width)} ${width}w`).join(", "),
+        width: VIDEO_THUMB_WIDTH,
+        height: 450,
+      },
       full: `${root}/c_limit,q_auto,w_${VIDEO_FULL_WIDTH}/v1/${id}.mp4`,
     };
   }

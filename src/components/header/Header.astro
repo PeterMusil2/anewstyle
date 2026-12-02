@@ -1,6 +1,7 @@
 ---
 import Icon from "../icons/Icon.astro";
 import Button from "../ui/Button.astro";
+import Picture from "../ui/Picture.astro";
 import mineralHero from "../../data/mineral-hero.json";
 import stoneHero from "../../data/stone-hero.json";
 import {
@@ -38,30 +39,16 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
 <header class="scheme-dark-protected relative isolate flex min-h-svh text-fg items-end overflow-hidden bg-ink">
   <div class="hero-media absolute inset-0 -z-20 isolate" aria-hidden="true">
     <!-- Poster: the LCP image. The video fades in over it once it plays. -->
-    {panelHero ? (
-      <img
-        src={panelHero.poster}
-        alt=""
-        width="1280"
-        height="720"
-        fetchpriority="high"
-        decoding="async"
-        class="absolute inset-0 -z-10 size-full object-cover"
-      />
-    ) : (
-      <picture>
-        <source type="image/avif" srcset="/images/hero/hero-poster-1280.avif" />
-        <img
-          src="/images/hero/hero-poster-1280.webp"
-          alt=""
-          width="1280"
-          height="720"
-          fetchpriority="high"
-          decoding="async"
-          class="absolute inset-0 -z-10 size-full object-cover"
-        />
-      </picture>
-    )}
+    <Picture
+      src={panelHero?.poster ?? "/images/hero/hero-poster-1280.webp"}
+      alt=""
+      sizes="100vw"
+      width={1280}
+      height={720}
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-10 size-full object-cover"
+    />
     <video
       class="hero-video pointer-events-none absolute inset-0 size-full object-cover"
       id="headerVideo"
@@ -71,8 +58,7 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
       data-panel-video-desktop={panelHero?.videoDesktop}
       aria-hidden="true"
       tabindex="-1"
-      preload="auto"
-      autoplay
+      preload="none"
       loop
       muted
       playsinline
@@ -321,15 +307,20 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
-    video.autoplay = true;
     video.controls = false;
 
     const isHome = video.dataset.home === "true";
     const videoMobile = isHome ? "/videos/hero-mobile-wide-v2.mp4" : video.dataset.panelVideoMobile;
     const videoDesktop = isHome ? "/videos/hero-1280.mp4" : video.dataset.panelVideoDesktop;
+    const isMobile = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`).matches;
+    const source = isMobile ? videoMobile : videoDesktop;
+    if (!source) return;
 
     let userPaused = false;
-    let inView = true;
+    let inView = false;
+    const fragment = document.getElementById(location.hash.slice(1));
+    let waitingForSection = !!fragment && !fragment.contains(video) &&
+      !video.closest("header")?.contains(fragment);
     let playPending = false;
     const sync = () => {
       const paused = video.paused;
@@ -337,20 +328,24 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
       toggle.querySelector(".video-toggle__pause")?.classList.toggle("hidden", paused);
       toggle.querySelector(".video-toggle__play")?.classList.toggle("hidden", !paused);
     };
-    const play = async () => {
-      if (playPending || userPaused || !inView || document.hidden) return;
+    const play = async (retryAfterPause = true) => {
+      if (playPending || userPaused || !inView || waitingForSection || document.hidden) return;
       playPending = true;
+      let interrupted = false;
       try {
+        if (!video.hasAttribute("src")) video.src = source;
         await video.play();
-      } catch {
+      } catch (error) {
+        interrupted = retryAfterPause && error instanceof DOMException && error.name === "AbortError";
         // OS autoplay restrictions keep the poster and offer the same small control.
-        if (!userPaused && inView && !document.hidden && !video.error) {
+        if (!interrupted && !userPaused && inView && !document.hidden && !video.error) {
           toggle.hidden = false;
           sync();
         }
       } finally {
         playPending = false;
       }
+      if (interrupted) void play(false);
     };
 
     video.addEventListener("playing", () => {
@@ -367,6 +362,7 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
     toggle.addEventListener("click", () => {
       if (video.paused) {
         userPaused = false;
+        waitingForSection = false;
         void play();
       } else {
         userPaused = true;
@@ -374,30 +370,43 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
       }
     });
 
-    // Save decoding work off screen, without undoing an explicit user pause.
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
-        if (inView) void play();
-        else video.pause();
-      }, { threshold: 0.05 }).observe(video);
+    // On a direct section link, don't load during the initial scroll past the hero.
+    if (waitingForSection) {
+      toggle.hidden = false;
+      sync();
     }
+
+    const setInView = (visible: boolean) => {
+      inView = visible;
+      if (inView) void play();
+      else {
+        waitingForSection = false;
+        video.pause();
+      }
+    };
+    const updateVisibility = () => {
+      const bounds = video.getBoundingClientRect();
+      const visibleHeight = Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
+      setInView(bounds.height > 0 && visibleHeight / bounds.height >= 0.05);
+    };
+    if (typeof IntersectionObserver === "function") {
+      new IntersectionObserver(([entry]) => {
+        setInView(entry.isIntersecting && entry.intersectionRatio >= 0.05);
+      }, { threshold: 0.05 }).observe(video);
+    } else {
+      window.addEventListener("scroll", updateVisibility, { passive: true });
+      window.addEventListener("resize", updateVisibility, { passive: true });
+      updateVisibility();
+    }
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) video.pause();
       else void play();
     });
     // Mobile browsers can restore a frozen page from the back/forward cache.
-    window.addEventListener("pageshow", () => { void play(); });
-
-    // Do not wait for unrelated images, analytics or the window load event.
-    const isMobile = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`).matches;
-    const source = isMobile ? videoMobile : videoDesktop;
-    if (!source) return;
-    video.src = source;
-    video.preload = "auto";
-    video.addEventListener("canplay", () => { void play(); }, { once: true });
-    video.load();
-    void play();
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) updateVisibility();
+    });
   }
 
   function initHeader(): void {

@@ -68,7 +68,18 @@ collections:
             - { name: imageAlt, label: Alternativní text hlavního obrázku, hint: "Věcný popis hlavního obrázku pro čtečky obrazovky a vyhledávače.", widget: text }
             - { name: cardImage, label: Obrázek karty, hint: "Náhled článku v sekci Návody/Tipy na mobilu i desktopu.", widget: image, required: false }
             - { name: videoDescription, label: Popis montážního videa, hint: "Popis videa ve strukturovaných datech montážního článku. U ostatních článků ponechte prázdné.", widget: string, required: false }
+            - { name: videoYoutubeUrl, label: Odkaz na montážní video na YouTube, hint: "Pouze v článku o montáži. Vložte veřejný odkaz na YouTube, který přehraje video mimo web. Bez odkazu se video přehraje přímo v článku.", widget: string, required: false }
             - { name: body, label: Text článku, hint: "Hlavní obsah článku v Markdownu.", widget: markdown }
+
+- name: manuals
+  label: Návody
+  files:
+    - name: videos
+      label: Montážní videa v Návodech
+      file: src/data/manual-videos.json
+      fields:
+        - { name: deluxeYoutubeUrl, label: Montážní video DELUXE, hint: "Veřejný odkaz na YouTube pro kartu DELUXE na české i anglické stránce Návody. Bez odkazu se karta skryje.", widget: string, required: false }
+        - { name: slimYoutubeUrl, label: Montážní video SLIM, hint: "Veřejný odkaz na YouTube pro kartu SLIM na české i anglické stránce Návody. Bez odkazu se karta skryje.", widget: string, required: false }
 
 - name: gallery
   label: Galerie

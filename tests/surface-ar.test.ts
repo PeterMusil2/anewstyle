@@ -1,7 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import sharp from "sharp";
 import { getStonePanelSets, PANEL_WIDTH_MM } from "../src/lib/prices";
-import { surfaceModelPath, surfacePanelLayout, surfacePanelOptions, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES } from "../src/lib/surface-ar";
+import {
+  surfaceFrame,
+  surfaceFrameColor,
+  surfaceModelPath,
+  surfacePanelLayout,
+  surfacePanelOptions,
+  SURFACE_DEFAULT_FRAME,
+  SURFACE_DEFAULT_ORIENTATION,
+  SURFACE_DEFAULT_STATE,
+  SURFACE_FRAME_COLORS,
+  SURFACE_STATES,
+  type SurfaceFrame,
+} from "../src/lib/surface-ar";
 import { mineralSurfaces, stoneSurfaces, surfaces } from "../src/lib/surface-catalog";
 import { renderSurfaceModel, surfaceModelFaces } from "../src/lib/surface-models";
 import { getStaticPaths } from "../src/pages/3d/surfaces/[pattern]/[file]";
@@ -49,17 +61,48 @@ describe("surface preview and AR", () => {
     );
     const routes = getStaticPaths();
     const urls = new Set(routes.map(({ params }) => `/3d/surfaces/${params.pattern}/${params.file}`));
+    const frames = Object.keys(SURFACE_FRAME_COLORS) as SurfaceFrame[];
     expect(urls.size).toBe(routes.length);
+    expect(routes.filter(({ props }) => props.variant.format === "glb")).toHaveLength(
+      surfaces.length * surfacePanelOptions.length * SURFACE_STATES.length * 2,
+    );
     for (const { id } of surfaces) {
       for (const option of surfacePanelOptions) {
         for (const state of SURFACE_STATES) {
           expect(urls.has(surfaceModelPath(id, option.id, state, "glb", true))).toBe(true);
-          for (const format of ["glb", "usdz"] as const) {
-            expect(urls.has(surfaceModelPath(id, option.id, state, format))).toBe(true);
+          expect(urls.has(surfaceModelPath(id, option.id, state, "glb"))).toBe(true);
+          for (const frame of frames) {
+            expect(urls.has(surfaceModelPath(id, option.id, state, "usdz", false, frame))).toBe(true);
           }
         }
       }
     }
+  });
+
+  test("validates the shop frame codes and converts sRGB swatches to linear model colors", () => {
+    expect(SURFACE_FRAME_COLORS).toEqual({
+      "9005": "#090909", "140M": "#b09e7e", "150M": "#ab978a", "260M": "#a38c52", "280M": "#b28740",
+    });
+    expect(surfaceFrame(" 140m ")).toBe("140M");
+    for (const value of ["", "invalid", "__proto__", null, undefined]) {
+      expect(surfaceFrame(value)).toBe(SURFACE_DEFAULT_FRAME);
+    }
+    const black = 9 / 255 / 12.92;
+    expect(surfaceFrameColor(SURFACE_DEFAULT_FRAME)).toEqual([black, black, black, 1]);
+    const [red, green, blue, alpha] = surfaceFrameColor("140M");
+    expect(red).toBeCloseTo(0.434154, 5);
+    expect(green).toBeCloseTo(0.341914, 5);
+    expect(blue).toBeCloseTo(0.208637, 5);
+    expect(alpha).toBe(1);
+  });
+
+  test("keeps the existing model URLs and selects a color-specific asset only for Quick Look", () => {
+    expect(surfaceModelPath("stone", "l", "deluxe", "glb", true, "260M"))
+      .toBe("/3d/surfaces/stone/l-deluxe-diffuse-landscape.glb");
+    expect(surfaceModelPath("stone", "l", "off", "usdz", false, SURFACE_DEFAULT_FRAME))
+      .toBe("/3d/surfaces/stone/l-off.usdz");
+    expect(surfaceModelPath("stone", "l", "off", "usdz", false, "260M"))
+      .toBe("/3d/surfaces/stone/l-off-260M.usdz");
   });
 
   test("each smaller panel uses the left edge and a proportionate width of the master decor", () => {
@@ -164,13 +207,17 @@ describe("surface preview and AR", () => {
     expect(bounds.min[0]).toBeCloseTo(-0.625);
     expect(bounds.max[0]).toBeCloseTo(0.625);
     expect(bounds.max[1]).toBeCloseTo(2.4);
+    expect(model.materials[0]).toMatchObject({
+      name: "Frame",
+      pbrMetallicRoughness: { baseColorFactor: surfaceFrameColor(SURFACE_DEFAULT_FRAME) },
+    });
     expect(model.materials[1].extensions.KHR_materials_unlit).toEqual({});
     const texture = 28 + jsonLength + model.bufferViews[model.images[0].bufferView].byteOffset;
     expect([...bytes.subarray(texture, texture + 2)]).toEqual([0xff, 0xd8]);
   });
 
   test("packs the same geometry with its texture into an aligned Quick Look asset", async () => {
-    const bytes = Buffer.from(await renderSurfaceModel(mineralSurfaces[0], ["xl", "xl"], "deluxe", "usdz"));
+    const bytes = Buffer.from(await renderSurfaceModel(mineralSurfaces[0], ["xl", "xl"], "deluxe", "usdz", false, "260M"));
     const contents = new Map<string, Buffer>();
     for (let offset = 0; bytes.readUInt32LE(offset) === 0x04034b50;) {
       const nameStart = offset + 30;
@@ -190,5 +237,10 @@ describe("surface preview and AR", () => {
     expect(scene).toContain('def Mesh "Halo"');
     expect(scene).toContain("float inputs:opacity.connect = </Panel/Materials/Halo/Texture.outputs:a>");
     expect(scene).toContain("asset inputs:file = @halo.png@");
+    const frameColor = scene.match(/def Material "Frame" \{[\s\S]*?color3f inputs:diffuseColor = \(([^)]+)\)/)?.[1];
+    expect(frameColor).toBeDefined();
+    frameColor!.split(", ").map(Number).forEach((channel, index) => {
+      expect(channel).toBeCloseTo(surfaceFrameColor("260M")[index], 6);
+    });
   });
 });

@@ -164,6 +164,7 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
           aria-live="polite"
           hidden
           data-unavailable={t("header.arUnavailable")}
+          data-samsung-unavailable={t("header.arSamsungUnavailable")}
           data-failed={t("header.arFailed")}
           class="absolute top-full mt-2 w-64 text-center text-xs leading-relaxed font-semibold text-danger"
         ></p>
@@ -265,8 +266,12 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
 <script>
   import type { ModelViewerElement } from "@google/model-viewer";
   import {
+    detectSamsungArDevice,
     isAndroidArDevice,
     isAppleQuickLookDevice,
+    isSamsungArFallback,
+    isSamsungInternet,
+    launchPanelQuickLook,
     panelArModes,
     panelArModelPath,
     panelArPlacementForDevice,
@@ -278,6 +283,7 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
     shouldOpenArInSamsungInternet,
     STONE_AR_MODEL_PATH,
     waitForArAvailability,
+    type ArBrowserIdentity,
   } from "../../lib/panel-ar";
 
   type ARViewer = ModelViewerElement;
@@ -415,22 +421,25 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
     const patternHandoff = query.has("ar-pattern");
     const handoffRequested = !patternHandoff && query.get("ar-handoff") === "1";
     const requestedBrowser = query.get("ar-browser");
-    const android = isAndroidArDevice(window.navigator.userAgent);
-    const directAndroid = !patternHandoff && android && query.get("ar-direct") === "1";
+    const browser = window.navigator as Navigator & ArBrowserIdentity;
+    const { userAgent, userAgentData } = browser;
+    const android = isAndroidArDevice(userAgent, userAgentData?.platform);
+    const samsungUnavailable = !patternHandoff && isSamsungArFallback(window.location.search) && !isSamsungInternet(userAgent, userAgentData?.brands);
+    const directAndroid = !patternHandoff && android && query.get("ar-direct") === "1" && !samsungUnavailable;
     if (lightingOptions) lightingOptions.hidden = !android;
-    const openInSamsungInternet = shouldOpenArInSamsungInternet(
-      window.navigator.userAgent,
-      window.location.search,
-    );
+    let samsungDevice: boolean | undefined;
+    if (android) void detectSamsungArDevice(browser).then((value) => { samsungDevice = value; });
+    const openInSamsungInternet = () =>
+      shouldOpenArInSamsungInternet(userAgent, window.location.search, samsungDevice, userAgentData?.brands, userAgentData?.platform);
     const openInSafari = shouldOpenArInSafari(
       window.navigator.userAgent,
       window.location.search,
     );
-    const needsBrowserHandoff = openInSamsungInternet || openInSafari;
     const appleQuickLook = isAppleQuickLookDevice(
       window.navigator.userAgent,
       window.navigator.maxTouchPoints,
     );
+    const portraitModelPath = arButton.dataset.modelPath ?? STONE_AR_MODEL_PATH;
 
     if (handoffStatus) {
       const hint = requestedBrowser === "safari"
@@ -500,7 +509,6 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
         await import("@google/model-viewer");
         await customElements.whenDefined("model-viewer");
         const viewer = document.createElement("model-viewer") as ARViewer;
-        const portraitModelPath = arButton.dataset.modelPath ?? STONE_AR_MODEL_PATH;
         viewer.setAttribute("src", panelArModelPath(portraitModelPath, selectedLandscape()));
         if (appleQuickLook) {
           viewer.setAttribute("ios-src", panelArQuickLookModelPath(portraitModelPath, selectedLandscape()));
@@ -578,10 +586,7 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
           }
         });
 
-        const arAvailable = await waitForArAvailability(
-          () => viewer.canActivateAR,
-          (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds)),
-        );
+        const arAvailable = appleQuickLook || await waitForArAvailability(() => viewer.canActivateAR);
         if (!arAvailable) {
           showArError("unavailable");
           return;
@@ -596,6 +601,11 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
     };
 
     const activatePreparedAR = () => {
+      if (appleQuickLook && arViewer?.iosSrc) {
+        setHandoffVisible(false);
+        launchPanelQuickLook(arViewer.iosSrc);
+        return;
+      }
       if (!arViewer?.canActivateAR) {
         showArError("unavailable");
         return;
@@ -618,12 +628,16 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
     };
 
     arButton.addEventListener("click", () => {
+      if (samsungUnavailable) {
+        setStatus(arStatus?.dataset.samsungUnavailable);
+        return;
+      }
       if (openInSafari) {
         setLoading(true);
         window.location.href = safariArUrl(window.location.href);
         return;
       }
-      if (openInSamsungInternet) {
+      if (openInSamsungInternet()) {
         setLoading(true);
         window.location.href = samsungInternetArIntent(window.location.href);
         return;
@@ -641,14 +655,16 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
     lightingInputs.forEach((input) => input.addEventListener("change", () => { void loadSelectedModel?.(); }));
 
     const mobileAR = window.matchMedia("(max-width: 1023px)");
-    if (mobileAR.matches || useOrientationStep) {
-      if (needsBrowserHandoff || (android && !useOrientationStep)) setLoading(false);
+    const prepareMobileAr = () => {
+      if (samsungUnavailable) {
+        setLoading(false);
+        setStatus(arStatus?.dataset.samsungUnavailable);
+      } else if (openInSafari || openInSamsungInternet() || (android && !useOrientationStep)) setLoading(false);
       else void prepareAR();
-    }
+    };
+    if (mobileAR.matches || useOrientationStep) prepareMobileAr();
     mobileAR.addEventListener("change", (event) => {
-      if (!event.matches) return;
-      if (needsBrowserHandoff || (android && !useOrientationStep)) setLoading(false);
-      else void prepareAR();
+      if (event.matches) prepareMobileAr();
     });
   }
 

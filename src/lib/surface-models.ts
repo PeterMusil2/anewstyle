@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { zipSync } from "three/addons/libs/fflate.module.js";
-import { surfacePanelLayout, type SurfaceState } from "./surface-ar";
+import { surfaceFrameColor, surfacePanelLayout, SURFACE_DEFAULT_FRAME, type SurfaceFrame, type SurfaceState } from "./surface-ar";
 import { panelHaloFaces, panelHaloTexture } from "./surface-halo";
 import type { SurfacePattern } from "./surface-catalog";
 import type { SizeKey } from "./prices";
@@ -142,7 +142,7 @@ function asGlb({ frame, decor, halo }: ReturnType<typeof surfaceModelFaces>, tex
     nodes: [{ mesh: 0 }],
     meshes: [{ primitives }],
     materials: [
-      { name: "Frame", pbrMetallicRoughness: { baseColorFactor: [0.035, 0.035, 0.035, 1], metallicFactor: 0.5, roughnessFactor: 0.55 } },
+      { name: "Frame", pbrMetallicRoughness: { baseColorFactor: surfaceFrameColor(SURFACE_DEFAULT_FRAME), metallicFactor: 0.5, roughnessFactor: 0.55 } },
       { name: "Decor", pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0 }, extensions: unlit },
       ...(haloImage ? [{
         name: "Halo",
@@ -224,6 +224,7 @@ function asUsdz(
   { frame, decor, halo }: ReturnType<typeof surfaceModelFaces>,
   texture: Buffer,
   state: SurfaceState,
+  frameFinish: SurfaceFrame,
   haloImage?: Buffer,
 ) {
   const scene = `#usda 1.0
@@ -243,7 +244,7 @@ def Xform "Panel" {
       token outputs:surface.connect = </Panel/Materials/Frame/PBR.outputs:surface>
       def Shader "PBR" {
         uniform token info:id = "UsdPreviewSurface"
-        color3f inputs:diffuseColor = (0.035, 0.035, 0.035)
+        color3f inputs:diffuseColor = ${tuple(surfaceFrameColor(frameFinish).slice(0, 3))}
         float inputs:metallic = 0.5
         float inputs:roughness = 0.55
         token outputs:surface
@@ -273,6 +274,7 @@ export async function renderSurfaceModel(
   state: SurfaceState,
   format: "glb" | "usdz",
   landscape = false,
+  frameFinish: SurfaceFrame = SURFACE_DEFAULT_FRAME,
 ) {
   const deluxe = state === "deluxe";
   const [texture, haloImage] = await Promise.all([
@@ -280,5 +282,5 @@ export async function renderSurfaceModel(
     deluxe ? panelHaloTexture() : undefined,
   ]);
   const geometry = surfaceModelFaces(panels, pattern.category, landscape, deluxe);
-  return format === "glb" ? asGlb(geometry, texture, haloImage) : asUsdz(geometry, texture, state, haloImage);
+  return format === "glb" ? asGlb(geometry, texture, haloImage) : asUsdz(geometry, texture, state, frameFinish, haloImage);
 }

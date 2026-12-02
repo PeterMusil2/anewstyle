@@ -1,15 +1,20 @@
 import type { ModelViewerElement } from "@google/model-viewer";
 import {
+  detectSamsungArDevice,
   isAndroidArDevice,
   isAppleQuickLookDevice,
+  isSamsungArFallback,
+  isSamsungInternet,
+  launchPanelQuickLook,
   panelArPlacementForDevice,
   safariArUrl,
   samsungInternetArIntent,
   shouldOpenArInSafari,
   shouldOpenArInSamsungInternet,
   waitForArAvailability,
+  type ArBrowserIdentity,
 } from "./panel-ar";
-import { surfaceModelPath, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES } from "./surface-ar";
+import { surfaceFrame, surfaceFrameColor, surfaceModelPath, SURFACE_DEFAULT_FRAME, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES } from "./surface-ar";
 
 function waitForSurface(viewer: ModelViewerElement, path: string, signal: AbortSignal) {
   if (viewer.src === path && viewer.loaded) return Promise.resolve();
@@ -50,26 +55,33 @@ export function initSurfacePreview() {
   const state = dialog.querySelector<HTMLSelectElement>("[data-surface-state]");
   const orientation = dialog.querySelector<HTMLSelectElement>("[data-surface-orientation]");
   const orientationField = dialog.querySelector<HTMLElement>("[data-surface-orientation-field]");
+  const frame = dialog.querySelector<HTMLSelectElement>("[data-surface-frame]");
   const actions = dialog.querySelector<HTMLElement>("[data-surface-actions]");
   const launch = dialog.querySelector<HTMLButtonElement>("[data-surface-launch]");
   const status = dialog.querySelector<HTMLElement>("[data-surface-status]");
-  if (!viewer || !title || !sizes || !state || !orientation || !orientationField || !actions || !launch || !status) return;
+  if (!viewer || !title || !sizes || !state || !orientation || !orientationField || !frame || !actions || !launch || !status) return;
   dialog.dataset.ready = "";
 
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-surface-pattern]"));
-  const { userAgent, maxTouchPoints } = navigator;
-  const isAndroid = isAndroidArDevice(userAgent);
+  const browser = navigator as Navigator & ArBrowserIdentity;
+  const { userAgent, maxTouchPoints, userAgentData } = browser;
+  const isAndroid = isAndroidArDevice(userAgent, userAgentData?.platform);
   const quickLook = isAppleQuickLookDevice(userAgent, maxTouchPoints);
   const safari = shouldOpenArInSafari(userAgent, location.search);
-  const samsung = shouldOpenArInSamsungInternet(userAgent, location.search);
+  const samsungUnavailable = isSamsungArFallback(location.search) && !isSamsungInternet(userAgent, userAgentData?.brands);
+  let samsungDevice: boolean | undefined;
+  const samsungDetection = isAndroid ? detectSamsungArDevice(browser) : Promise.resolve(false);
+  const openInSamsungInternet = () =>
+    shouldOpenArInSamsungInternet(userAgent, location.search, samsungDevice, userAgentData?.brands, userAgentData?.platform);
   const mobileAr = isAndroid || quickLook;
   orientationField.hidden = quickLook;
-  actions.hidden = !mobileAr;
+  actions.hidden = !mobileAr || samsungUnavailable;
 
   let selected: HTMLButtonElement | undefined;
   let pending: AbortController | undefined;
+  let startingAr = false;
   const selectedSize = () => sizes.querySelector<HTMLInputElement>("input:checked")?.value;
-  const showStatus = (kind?: "loading" | "error" | "unavailable") => {
+  const showStatus = (kind?: "loading" | "error" | "unavailable" | "samsungUnavailable") => {
     status.textContent = kind ? status.dataset[kind] ?? "" : "";
   };
 
@@ -82,6 +94,7 @@ export function initSurfacePreview() {
     pending = request;
     const { signal } = request;
     const lighting = SURFACE_STATES.find((choice) => choice === state.value) ?? SURFACE_DEFAULT_STATE;
+    const finish = surfaceFrame(frame.value);
     const landscape = orientation.value === "90" && !quickLook;
     const path = surfaceModelPath(pattern, size, lighting, "glb", landscape);
     launch.disabled = true;
@@ -95,15 +108,25 @@ export function initSurfacePreview() {
       viewer.setAttribute("ar-placement", panelArPlacementForDevice(userAgent, maxTouchPoints));
       viewer.toggleAttribute("data-ar-dim-camera", isAndroid && lighting !== "off");
       viewer.toggleAttribute("data-ar-baked-halo", isAndroid && lighting === "deluxe");
-      if (quickLook) viewer.iosSrc = surfaceModelPath(pattern, size, lighting, "usdz");
+      if (quickLook) viewer.iosSrc = surfaceModelPath(pattern, size, lighting, "usdz", false, finish);
       if (!viewer.loaded || viewer.src !== path) delete viewer.dataset.loaded;
       await waitForSurface(viewer, path, signal);
       if (signal.aborted || !dialog.open) return;
 
+      const frameMaterial = viewer.model?.getMaterialByName("Frame");
+      if (!frameMaterial) throw new Error("Missing frame material");
+      frameMaterial.pbrMetallicRoughness.setBaseColorFactor(surfaceFrameColor(finish));
+      viewer.dataset.frameRal = finish;
       viewer.dataset.loaded = "";
       showStatus();
       if (!mobileAr) return;
-      const available = safari || samsung || await waitForArAvailability(() => signal.aborted || viewer.canActivateAR);
+      if (samsungUnavailable) {
+        showStatus("samsungUnavailable");
+        return;
+      }
+      samsungDevice = await samsungDetection;
+      if (signal.aborted || !dialog.open) return;
+      const available = quickLook || openInSamsungInternet() || await waitForArAvailability(() => signal.aborted || viewer.canActivateAR);
       if (signal.aborted || !dialog.open) return;
       launch.disabled = !available;
       if (!available) showStatus("unavailable");
@@ -126,26 +149,41 @@ export function initSurfacePreview() {
   buttons.forEach((button) => button.addEventListener("click", () => {
     state.value = SURFACE_DEFAULT_STATE;
     orientation.value = SURFACE_DEFAULT_ORIENTATION;
+    frame.value = SURFACE_DEFAULT_FRAME;
     open(button);
   }));
-  [sizes, state, orientation].forEach((control) => control.addEventListener("change", () => void prepare()));
+  [sizes, state, orientation, frame].forEach((control) => control.addEventListener("change", () => void prepare()));
 
   launch.addEventListener("click", () => {
     const pattern = selected?.dataset.surfacePattern;
     const size = selectedSize();
-    if (!pattern || !size) return;
+    if (!pattern || !size || startingAr) return;
+    const samsung = openInSamsungInternet();
     if (safari || samsung) {
       const destination = new URL(location.href);
       destination.searchParams.set("ar-pattern", pattern);
       destination.searchParams.set("ar-size", size);
       destination.searchParams.set("ar-state", state.value);
       destination.searchParams.set("ar-orientation", orientation.value);
+      destination.searchParams.set("ar-ral", surfaceFrame(frame.value));
       location.href = safari ? safariArUrl(destination.href) : samsungInternetArIntent(destination.href);
+      return;
+    }
+    if (quickLook && viewer.iosSrc) {
+      launchPanelQuickLook(viewer.iosSrc);
       return;
     }
     if (viewer.canActivateAR) {
       // Native launch must begin in the original click to retain user activation.
-      void viewer.activateAR().catch(() => showStatus("unavailable"));
+      startingAr = true;
+      launch.disabled = true;
+      const loadedRequest = pending;
+      void viewer.activateAR()
+        .catch(() => { if (dialog.open && loadedRequest === pending) showStatus("unavailable"); })
+        .finally(() => {
+          startingAr = false;
+          if (dialog.open && loadedRequest === pending) launch.disabled = !viewer.canActivateAR;
+        });
     }
   });
 
@@ -170,6 +208,7 @@ export function initSurfacePreview() {
       const value = query.get(key);
       if (value && Array.from(control.options).some((entry) => entry.value === value)) control.value = value;
     }
+    frame.value = surfaceFrame(query.get("ar-ral"));
     open(requested);
   }
 }

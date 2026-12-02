@@ -1501,6 +1501,16 @@ html[data-panel-category="mineral"] [data-panel-type="stone"] {
   grid-area: settings;
 }
 
+@media (width >= 34rem) {
+  .surface-preview__controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .surface-preview__controls:not(:has([data-surface-orientation-field][hidden])) > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 model-viewer.product-3d.surface-preview__viewer {
   grid-area: viewer;
   inline-size: 100%;
@@ -1536,6 +1546,18 @@ model-viewer.product-3d.surface-preview__viewer {
   }
 
   .surface-preview__sizes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .surface-preview__controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .surface-preview__controls:not(:has([data-surface-orientation-field][hidden])) > :first-child {
+    grid-column: auto;
+  }
+
+  .surface-preview__controls:has([data-surface-orientation-field][hidden]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

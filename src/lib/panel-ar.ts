@@ -11,8 +11,48 @@ export function heroArTextures(category?: "stone" | "mineral") {
       };
 }
 
-export function isAndroidArDevice(userAgent: string): boolean {
-  return /Android/i.test(userAgent);
+type ArBrowserBrand = { readonly brand: string };
+
+export interface ArBrowserIdentity {
+  readonly userAgent: string;
+  readonly userAgentData?: {
+    readonly platform?: string;
+    readonly brands?: readonly ArBrowserBrand[];
+    getHighEntropyValues?(hints: string[]): Promise<{ model?: string }>;
+  };
+}
+
+export function isAndroidArDevice(userAgent: string, platform?: string): boolean {
+  return /Android/i.test(userAgent) || platform === "Android";
+}
+
+export function isSamsungInternet(userAgent: string, brands: readonly ArBrowserBrand[] = []): boolean {
+  return /SamsungBrowser\//i.test(userAgent)
+    || brands.some(({ brand }) => /^Samsung ?(?:Browser|Internet)$/i.test(brand));
+}
+
+function isSamsungModel(value: string): boolean {
+  return /(?:^|[\s;(])(?:SAMSUNG\b|Galaxy\b|(?:SM|GT|SGH|SCH|SHV)-[A-Z0-9]+|SC-\d+[A-Z]|SCG\d+)/i.test(value);
+}
+
+const samsungModelQueries = new WeakMap<ArBrowserIdentity, Promise<boolean>>();
+
+/** Detect Samsung phones even when Chrome replaces the model in its Android UA. */
+export function detectSamsungArDevice(browser: ArBrowserIdentity): Promise<boolean> {
+  const { userAgent, userAgentData } = browser;
+  if (!isAndroidArDevice(userAgent, userAgentData?.platform)) return Promise.resolve(false);
+  if (isSamsungModel(userAgent)) return Promise.resolve(true);
+  if (!userAgentData?.getHighEntropyValues) return Promise.resolve(false);
+
+  let detection = samsungModelQueries.get(browser);
+  if (!detection) {
+    detection = Promise.resolve()
+      .then(() => userAgentData.getHighEntropyValues?.(["model"]))
+      .then((hints) => isSamsungModel(hints?.model ?? ""))
+      .catch(() => false);
+    samsungModelQueries.set(browser, detection);
+  }
+  return detection;
 }
 
 /**
@@ -44,13 +84,39 @@ export function panelArQuickLookModelPath(modelPath: string, landscape: boolean)
     .replace(/\.glb$/i, "_quicklook.usdz");
 }
 
+/** Quick Look uses a real AR link opened within the original tap. */
+export function launchPanelQuickLook(path: string) {
+  const link = document.createElement("a");
+  link.rel = "ar";
+  link.href = path;
+  link.hidden = true;
+  const preview = new Image();
+  preview.alt = "";
+  link.append(preview);
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
 const SAMSUNG_INTERNET_PACKAGE = "com.sec.android.app.sbrowser";
 
 const handoffTarget = (search: string) => new URLSearchParams(search).get("ar-browser");
 
-export function shouldOpenArInSamsungInternet(userAgent: string, search: string): boolean {
-  const directFallback = new URLSearchParams(search).get("ar-direct") === "1";
-  return isAndroidArDevice(userAgent) && !/SamsungBrowser/i.test(userAgent) && !directFallback;
+export function isSamsungArFallback(search: string): boolean {
+  return new URLSearchParams(search).get("ar-samsung-unavailable") === "1";
+}
+
+export function shouldOpenArInSamsungInternet(
+  userAgent: string,
+  search: string,
+  samsungDevice = isSamsungModel(userAgent),
+  brands?: readonly ArBrowserBrand[],
+  platform?: string,
+): boolean {
+  const query = new URLSearchParams(search);
+  return isAndroidArDevice(userAgent, platform) && samsungDevice && !isSamsungInternet(userAgent, brands)
+    && query.get("ar-direct") !== "1" && query.get("ar-handoff") !== "1" && !query.get("ar-browser")
+    && !isSamsungArFallback(search);
 }
 
 /** Chrome and the Google app on iOS cannot launch model-viewer Quick Look. */
@@ -62,17 +128,19 @@ export function shouldOpenArInSafari(userAgent: string, search: string): boolean
 
 /**
  * Open the same HTTPS page in Samsung Internet. If the app is unavailable,
- * Chrome returns to a one-shot direct WebXR fallback instead of looping.
+ * show the selection again and tell the page why the handoff failed.
  */
 export function samsungInternetArIntent(currentUrl: string): string {
   const destination = new URL(currentUrl);
   destination.searchParams.delete("ar-direct");
   destination.searchParams.delete("ar-handoff");
   destination.searchParams.delete("ar-browser");
+  destination.searchParams.delete("ar-samsung-unavailable");
   destination.hash = "";
 
   const fallback = new URL(destination);
   fallback.searchParams.set("ar-direct", "1");
+  fallback.searchParams.set("ar-samsung-unavailable", "1");
   destination.searchParams.set("ar-handoff", "1");
   destination.searchParams.set("ar-browser", "samsung");
   const scheme = destination.protocol.replace(":", "");

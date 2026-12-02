@@ -3,7 +3,7 @@ import Button from "../ui/Button.astro";
 import Icon from "../icons/Icon.astro";
 import { useTranslations, type Lang } from "../../i18n/utils";
 import { PANEL_AR_PLACEMENT, panelArModes } from "../../lib/panel-ar";
-import { surfacePanelOptions, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES } from "../../lib/surface-ar";
+import { surfacePanelOptions, SURFACE_DEFAULT_FRAME, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_FRAME_COLORS, SURFACE_STATES } from "../../lib/surface-ar";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -63,7 +63,7 @@ const selectClass = "min-h-11 w-full min-w-0 border border-line-strong bg-ink-90
       ))}
     </fieldset>
     <div class="surface-preview__settings grid min-w-0 content-start gap-2">
-      <div class="grid min-w-0 items-end gap-2 sm:grid-cols-2 sm:has-[label[hidden]]:grid-cols-1">
+      <div class="surface-preview__controls grid min-w-0 items-end gap-2">
         <label class="grid min-w-0 gap-1 text-xs font-bold text-fg-soft sm:text-sm">
           {t("showcase.stateLabel")}
           <select data-surface-state class={selectClass}>
@@ -77,6 +77,16 @@ const selectClass = "min-h-11 w-full min-w-0 border border-line-strong bg-ink-90
             <option value="90">{t("header.arLandscape")}</option>
           </select>
         </label>
+        <label class="grid min-w-0 gap-1 text-xs font-bold text-fg-soft sm:text-sm">
+          {t("products.arFrameColor")}
+          <select data-surface-frame class={selectClass}>
+            {Object.keys(SURFACE_FRAME_COLORS).map((code) => (
+              <option value={code} selected={code === SURFACE_DEFAULT_FRAME}>
+                {code === SURFACE_DEFAULT_FRAME ? t("products.arBlackFrame") : `RAL ${code}`}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <p
         data-surface-status
@@ -85,6 +95,7 @@ const selectClass = "min-h-11 w-full min-w-0 border border-line-strong bg-ink-90
         data-loading={t("products.arLoading")}
         data-error={t("products.arError")}
         data-unavailable={t("products.arUnavailable")}
+        data-samsung-unavailable={t("products.arSamsungUnavailable")}
       ></p>
     </div>
   </div>

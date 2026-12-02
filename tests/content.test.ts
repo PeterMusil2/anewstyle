@@ -13,9 +13,12 @@ import mineralHero from "../src/data/mineral-hero.json";
 import { faqItems } from "../src/lib/faq";
 import { getGalleryItems } from "../src/lib/gallery";
 import {
+  detectSamsungArDevice,
   heroArTextures,
   isAndroidArDevice,
   isAppleQuickLookDevice,
+  isSamsungArFallback,
+  isSamsungInternet,
   mineralArModelPath,
   PANEL_AR_PLACEMENT,
   panelArModes,
@@ -146,6 +149,10 @@ describe("hero video", () => {
     expect(previewClient).toContain('const landscape = orientation.value === "90" && !quickLook;');
     expect(previewClient).toContain('viewer.iosSrc = surfaceModelPath');
     expect(previewClient).toContain('destination.searchParams.set("ar-size", size)');
+    expect(previewClient).toContain('destination.searchParams.set("ar-ral", surfaceFrame(frame.value))');
+    expect(previewClient).toContain('frame.value = surfaceFrame(query.get("ar-ral"))');
+    expect(previewClient).toContain('launchPanelQuickLook(viewer.iosSrc)');
+    expect(header).toContain('launchPanelQuickLook(arViewer.iosSrc)');
     expect(header).toContain('const handoffRequested = !patternHandoff');
     const sourceModel = readGlb("public/3d/products/Rockfoil_DARKGOLD_3D_vertical.glb");
     const stoneArModel = readGlb(`public${STONE_AR_MODEL_PATH}`);
@@ -205,21 +212,63 @@ describe("hero video", () => {
     }
   });
 
-  test("affected Android browsers hand AR off to Samsung Internet without a fallback loop", () => {
+  test("only Samsung phones hand AR off to Samsung Internet, without a fallback loop", async () => {
     const chromeAndroid = "Mozilla/5.0 (Linux; Android 16; K) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36";
-    const bingAndroid = `${chromeAndroid} EdgA/140.0`;
+    const chromeSamsung = chromeAndroid.replace("; K)", "; SM-S918B)");
+    const chromePixel = chromeAndroid.replace("; K)", "; Pixel 9)");
     const samsungInternet = `${chromeAndroid} SamsungBrowser/29.0`;
+    const samsungBrands = [{ brand: "Samsung Internet" }];
 
-    expect(shouldOpenArInSamsungInternet(chromeAndroid, "?v=test")).toBe(true);
-    expect(shouldOpenArInSamsungInternet(bingAndroid, "?v=test")).toBe(true);
-    expect(shouldOpenArInSamsungInternet(samsungInternet, "?v=test")).toBe(false);
-    expect(shouldOpenArInSamsungInternet(chromeAndroid, "?v=test&ar-direct=1")).toBe(false);
+    expect(shouldOpenArInSamsungInternet(chromeSamsung, "")).toBe(true);
+    expect(shouldOpenArInSamsungInternet(chromePixel, "")).toBe(false);
+    expect(shouldOpenArInSamsungInternet(chromeAndroid, "")).toBe(false);
+    expect(shouldOpenArInSamsungInternet(samsungInternet, "", true)).toBe(false);
+    expect(isSamsungInternet(chromeAndroid, samsungBrands)).toBe(true);
+    expect(shouldOpenArInSamsungInternet(chromeAndroid, "", true, samsungBrands)).toBe(false);
+    expect(shouldOpenArInSamsungInternet(chromeSamsung, "?ar-direct=1")).toBe(false);
+    expect(shouldOpenArInSamsungInternet(chromeSamsung, "?ar-handoff=1&ar-browser=samsung")).toBe(false);
+    expect(shouldOpenArInSamsungInternet(chromeSamsung, "?ar-samsung-unavailable=1")).toBe(false);
     expect(shouldOpenArInSamsungInternet("Mozilla/5.0 (iPhone)", "")).toBe(false);
 
-    const intent = samsungInternetArIntent("https://example.com/panely/?v=test#products");
-    expect(intent).toStartWith("intent://example.com/panely/?v=test&ar-handoff=1&ar-browser=samsung#Intent;scheme=https;");
+    let queries = 0;
+    const reducedChromeSamsung = {
+      userAgent: chromeAndroid,
+      userAgentData: {
+        platform: "Android",
+        async getHighEntropyValues(hints: string[]) {
+          expect(hints).toEqual(["model"]);
+          queries++;
+          return { model: "SM-S918B" };
+        },
+      },
+    };
+    const [heroSamsung, surfaceSamsung] = await Promise.all([
+      detectSamsungArDevice(reducedChromeSamsung),
+      detectSamsungArDevice(reducedChromeSamsung),
+    ]);
+    expect(queries).toBe(1);
+    expect(heroSamsung).toBe(true);
+    expect(surfaceSamsung).toBe(true);
+    expect(shouldOpenArInSamsungInternet(chromeAndroid, "", heroSamsung)).toBe(true);
+    expect(isAndroidArDevice("Mozilla/5.0", reducedChromeSamsung.userAgentData.platform)).toBe(true);
+    expect(await detectSamsungArDevice({ userAgent: chromeAndroid })).toBe(false);
+    expect(await detectSamsungArDevice({
+      userAgent: chromeAndroid,
+      userAgentData: { getHighEntropyValues: async () => ({ model: "Pixel 9" }) },
+    })).toBe(false);
+    expect(await detectSamsungArDevice({
+      userAgent: chromeAndroid,
+      userAgentData: { getHighEntropyValues: async () => { throw new Error("Unavailable"); } },
+    })).toBe(false);
+
+    const selection = "ar-pattern=stone-1&ar-size=l-xxl&ar-state=deluxe&ar-orientation=90&ar-ral=280M";
+    const page = `https://example.com/panely/?${selection}`;
+    const intent = samsungInternetArIntent(`${page}&ar-browser=old&ar-handoff=1&ar-direct=1&ar-samsung-unavailable=1#products`);
+    expect(intent).toStartWith(`intent://example.com/panely/?${selection}&ar-handoff=1&ar-browser=samsung#Intent;scheme=https;`);
     expect(intent).toContain("package=com.sec.android.app.sbrowser");
-    expect(intent).toContain(encodeURIComponent("https://example.com/panely/?v=test&ar-direct=1"));
+    const fallback = new URL(decodeURIComponent(intent.split("S.browser_fallback_url=")[1].split(";")[0]));
+    expect(fallback.href).toBe(`${page}&ar-direct=1&ar-samsung-unavailable=1`);
+    expect(isSamsungArFallback(fallback.search)).toBe(true);
   });
 
   test("Chrome and the Google app on iOS hand AR off to Safari without looping", () => {

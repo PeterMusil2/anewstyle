@@ -901,13 +901,37 @@ describe("home section rhythm", () => {
     expect(effects).toContain("--fan-card: clamp(5.5rem, 22vw, 8rem)");
   });
 
-  test("manual video cards defer the player and offer a separate PDF link", async () => {
-    const manuals = await Bun.file("src/components/sections/Manuals.astro").text();
+  test("manual cards link their entire previews and defer independent video controls", async () => {
+    const [manuals, thumbnail] = await Promise.all([
+      Bun.file("src/components/sections/Manuals.astro").text(),
+      Bun.file("src/components/sections/ManualThumbnail.astro").text(),
+    ]);
     expect(manuals).toMatch(/<SectionHeader[^>]+layout="center"[^>]+lg:items-start lg:text-left/);
-    expect(manuals).toMatch(/<template>\s*<iframe[\s\S]+autoplay=1[\s\S]+<\/iframe>\s*<\/template>/);
-    expect(manuals).toContain('stage.replaceChildren(player)');
+    expect(manuals).toMatch(/<a\s+href=\{v\.watchUrl\}[^>]+data-manual-card-link[^>]+>\s*<div data-manual-player[^>]*>\s*<ManualThumbnail kind=\{v\.kind\}/);
+    expect(manuals).toMatch(/<a\s+href=\{manual\.href\}[^>]+target="_blank"[^>]+data-manual-card-link[^>]+>\s*<div[^>]*>\s*<ManualThumbnail kind="pdf"/);
+    expect(manuals).not.toContain("Manual_AnewStyle_Basic_Deluxe.jpg");
+    expect(thumbnail).toMatch(/<svg[^>]+viewBox="0 0 320 180"[^>]+aria-hidden="true"[^>]+focusable="false"/);
+    expect(manuals).toMatch(/<template>[\s\S]+?<iframe[\s\S]+?autoplay=1[\s\S]+?<\/iframe>[\s\S]+?<\/template>/);
+    expect(manuals).toMatch(/<template>[\s\S]+?<video[\s\S]+?preload="none"[\s\S]+?<track\s+kind="captions"[^>]+default\s*\/>/);
+    expect(manuals).toMatch(/data-typewriter-src=\{manualCaptionPath\(v\.kind, lang, true\)\}/);
+    expect(manuals).toContain('!matchMedia("(prefers-reduced-motion: reduce)").matches');
+    expect(manuals).toMatch(/play\.before\(stage\);\s+stage\.replaceChildren\(player\);/);
     expect(manuals).toContain('t("manual.playVideo")');
-    expect(manuals).toMatch(/<Button href=\{m\.href\}[^>]+target="_blank"[\s\S]+t\("manual\.cardCta"\)/);
+    expect(manuals).toContain('t("manual.cardCta")');
+  });
+
+  test("installation pictograms share a composition and distinguish the mounting hardware", async () => {
+    const [thumbnail, cs, en] = await Promise.all([
+      Bun.file("src/components/sections/ManualThumbnail.astro").text(),
+      Bun.file("src/i18n/cs.json").json(),
+      Bun.file("src/i18n/en.json").json(),
+    ]);
+    expect(thumbnail).toMatch(/\{slim \? \(\s*<g data-mounting-fixture="magnets-and-bracket"[\s\S]+?\) : \(\s*<g data-mounting-fixture="upper-rail"/);
+    expect(thumbnail).toMatch(
+      /<path d="M171 92h-24m7-7-7 7 7 7" \/>\s*<g stroke-width="1\.25">\s*<path d="M194 43 232 34v112l-38 8Z"[^>]+>\s*<path d="M194 43l-3-2 38-9 3 2M191 41v111l3 2" \/>\s*<path d="m198 47 30-7v102l-30 7Z"[^>]+>\s*<\/g>/,
+    );
+    expect(cs["manual.videoDeluxeTitle"]).toBe("Montážní video BASIC/DELUXE");
+    expect(en["manual.videoDeluxeTitle"]).toBe("Installation video BASIC/DELUXE");
   });
 
   test("manual links retain their public PDF routes and revalidate cached copies", async () => {

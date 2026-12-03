@@ -1,4 +1,29 @@
 {
   "deluxeYoutubeUrl": "https://www.youtube.com/watch?v=LNqzOWaAFGY",
-  "slimYoutubeUrl": "https://www.youtube.com/watch?v=lO5PBh_ZTyA"
+  "deluxeYoutubeUrlEn": "",
+  "slimYoutubeUrl": "https://www.youtube.com/watch?v=lO5PBh_ZTyA",
+  "slimYoutubeUrlEn": "",
+  "deluxePlayback": {
+    "youtubeId": "LNqzOWaAFGY",
+    "source": "/videos/mounting-basic-deluxe-v1.mp4",
+    "captions": [
+      { "start": 3, "end": 5.6, "text": { "cs": "Připravte\nsi závěsnou\nlištu.", "en": "Get the\nmounting\nrail ready." } },
+      { "start": 5.6, "end": 7, "text": { "cs": "Vyznačte\na vyvrtejte\notvory.", "en": "Mark and\ndrill the\nholes." } },
+      { "start": 8, "end": 16, "text": { "cs": "Připevněte\nzávěsnou\nlištu.", "en": "Secure the\nmounting\nrail." } },
+      { "start": 18, "end": 21, "text": { "cs": "Zavěste\nsvítící\npanel.", "en": "Hang the\nilluminated\npanel." } },
+      { "start": 21, "end": 23, "text": { "cs": "Napájecí\nkabel\nzasuňte za\nzadní rám.", "en": "Tuck the\npower cable\nbehind the\nrear frame." } }
+    ]
+  },
+  "slimPlayback": {
+    "youtubeId": "lO5PBh_ZTyA",
+    "source": "/videos/mounting-slim-v1.mp4",
+    "captions": [
+      { "start": 2, "end": 7, "text": { "cs": "Připravte\nsi konzolu\na přídržné\nmagnety.", "en": "Get the\nbracket and\nretaining\nmagnets." } },
+      { "start": 7, "end": 12, "text": { "cs": "Vyměřte a\npřipevněte\nspodní\nkonzolu.", "en": "Measure\nand fit the\nbottom\nbracket." } },
+      { "start": 13, "end": 25, "text": { "cs": "Šablonou si\nvyznačte\npolohu\nmagnetů.", "en": "Use the\ntemplate to\nmark each\nmagnet." } },
+      { "start": 26, "end": 44, "text": { "cs": "Vyvrtejte\notvory pro\nmagnety.", "en": "Drill the\nholes for\nthe magnets." } },
+      { "start": 45, "end": 67, "text": { "cs": "Upevněte\nmagnety.", "en": "Secure the\nmagnets." } },
+      { "start": 68, "end": 82, "text": { "cs": "Usaďte\npanel na\nkonzolu.", "en": "Set the\npanel on\nthe bracket." } }
+    ]
+  }
 }

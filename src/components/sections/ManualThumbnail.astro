@@ -1,0 +1,58 @@
+---
+interface Props {
+  kind: "deluxe" | "slim" | "pdf";
+}
+
+const { kind } = Astro.props;
+const slim = kind === "slim";
+---
+
+<svg
+  width="320"
+  height="180"
+  viewBox="0 0 320 180"
+  class="block size-full text-gold"
+  data-manual-thumbnail={kind}
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect width="320" height="180" class="fill-ink-850" />
+  <g fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    {kind !== "pdf" && (
+      <>
+        <path d="M73 151h174" stroke-width="1.5" opacity=".35" />
+        <path d="M88 44h43v94H88Z" stroke-dasharray="3 5" stroke-width="1.5" opacity=".45" />
+        {slim ? (
+          <g data-mounting-fixture="magnets-and-bracket">
+            {[52, 76, 100, 124].map((y) => (
+              <g transform={`translate(0 ${y})`} stroke-width="1.75">
+                <circle cx="98" cy="0" r="3" />
+                <circle cx="121" cy="0" r="3" />
+              </g>
+            ))}
+            <path d="M86 134v5h47l6 5H86l-5-5v-5Z" fill="currentColor" fill-opacity=".16" />
+          </g>
+        ) : (
+          <g data-mounting-fixture="upper-rail" stroke-width="1.75">
+            <rect x="88" y="35" width="43" height="9" rx="1" fill="currentColor" fill-opacity=".16" />
+            <path d="M94 39.5h5m5 0h5m5 0h5m5 0h1" />
+          </g>
+        )}
+        <path d="M171 92h-24m7-7-7 7 7 7" />
+        <g stroke-width="1.25">
+          <path d="M194 43 232 34v112l-38 8Z" fill="currentColor" fill-opacity=".08" />
+          <path d="M194 43l-3-2 38-9 3 2M191 41v111l3 2" />
+          <path d="m198 47 30-7v102l-30 7Z" opacity=".75" />
+        </g>
+      </>
+    )}
+    {kind === "pdf" && (
+      <>
+        <path d="M160 66c-22-12-47-17-73-13v75c25-4 50 0 73 12 23-12 48-16 73-12V53c-26-4-51 1-73 13Z" fill="currentColor" fill-opacity=".08" />
+        <path d="M160 66v74M87 61l-8 2v73c27-4 54-1 81 10 27-11 54-14 81-10V63l-8-2" />
+        <path d="m102 72 43 7v25l-43-7Zm0 37 28 5" stroke-width="1.5" opacity=".8" />
+        <path d="m174 82 4 4 7-8m-11 21 4 4 7-8m-11 21 4 4 7-8m9-32 24-4m-24 21 24-4m-24 21 24-4" stroke-width="1.5" />
+      </>
+    )}
+  </g>
+</svg>

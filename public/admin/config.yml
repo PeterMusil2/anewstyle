@@ -78,8 +78,52 @@ collections:
       label: Montážní videa v Návodech
       file: src/data/manual-videos.json
       fields:
-        - { name: deluxeYoutubeUrl, label: Montážní video DELUXE, hint: "Veřejný odkaz na YouTube pro kartu DELUXE na české i anglické stránce Návody. Bez odkazu se karta skryje.", widget: string, required: false }
-        - { name: slimYoutubeUrl, label: Montážní video SLIM, hint: "Veřejný odkaz na YouTube pro kartu SLIM na české i anglické stránce Návody. Bez odkazu se karta skryje.", widget: string, required: false }
+        - { name: deluxeYoutubeUrl, label: Montážní video BASIC/DELUXE, hint: "Veřejný odkaz na YouTube pro kartu BASIC/DELUXE na české stránce Návody. Použije se také v anglické verzi, pokud nemá vlastní odkaz.", widget: string, required: false }
+        - { name: deluxeYoutubeUrlEn, label: Anglické montážní video BASIC/DELUXE, hint: "Veřejný odkaz na anglické video na YouTube pro kartu BASIC/DELUXE na anglické stránce Návody. Pokud pole zůstane prázdné, použije se český odkaz.", widget: string, required: false }
+        - { name: slimYoutubeUrl, label: Montážní video SLIM, hint: "Veřejný odkaz na YouTube pro kartu SLIM na české stránce Návody. Použije se také v anglické verzi, pokud nemá vlastní odkaz.", widget: string, required: false }
+        - { name: slimYoutubeUrlEn, label: Anglické montážní video SLIM, hint: "Veřejný odkaz na anglické video na YouTube pro kartu SLIM na anglické stránce Návody. Pokud pole zůstane prázdné, použije se český odkaz.", widget: string, required: false }
+        - name: deluxePlayback
+          label: Webové video BASIC/DELUXE s popisky
+          hint: "Nastavení přehrávání s popisky v kartě BASIC/DELUXE na české i anglické stránce Návody. Platí jen pro zde uvedené ID videa na YouTube."
+          widget: object
+          required: false
+          fields:
+            - { name: youtubeId, label: ID původního videa na YouTube, hint: "Popisky se v Návodech použijí pouze tehdy, když se toto ID shoduje s odkazem na video BASIC/DELUXE.", widget: string, pattern: ['^[A-Za-z0-9_-]{11}$', 'Zadejte jedenáctiznakové ID videa.'] }
+            - { name: source, label: Cesta k MP4 pro web, hint: "Cesta k webové kopii stejného videa v adresáři /videos/ pro kartu BASIC/DELUXE v Návodech.", widget: string, pattern: ['^/videos/[A-Za-z0-9_-]+\.mp4$', 'Zadejte cestu ve tvaru /videos/nazev.mp4.'] }
+            - name: captions
+              label: Kroky montáže ve videu
+              hint: "Časované popisky v levé části videa BASIC/DELUXE. Časy jednotlivých kroků se nemají překrývat."
+              widget: list
+              fields:
+                - { name: start, label: Začátek v sekundách, hint: "Čas od začátku montážního videa, kdy se v Návodech zobrazí popisek.", widget: number, value_type: float, min: 0 }
+                - { name: end, label: Konec v sekundách, hint: "Čas, kdy se popisek ve videu v Návodech skryje. Musí být později než začátek.", widget: number, value_type: float, min: 0 }
+                - name: text
+                  label: Text popisku
+                  widget: object
+                  fields:
+                    - { name: cs, label: Český popisek, hint: "Krok montáže v českém videu v Návodech. Delší text rozdělte na krátké řádky, aby se vešel do levého okraje videa.", widget: text }
+                    - { name: en, label: Anglický popisek, hint: "Krok montáže v anglickém videu v Návodech. Delší text rozdělte na krátké řádky, aby se vešel do levého okraje videa.", widget: text }
+        - name: slimPlayback
+          label: Webové video SLIM s popisky
+          hint: "Nastavení přehrávání s popisky v kartě SLIM na české i anglické stránce Návody. Platí jen pro zde uvedené ID videa na YouTube."
+          widget: object
+          required: false
+          fields:
+            - { name: youtubeId, label: ID původního videa na YouTube, hint: "Popisky se v Návodech použijí pouze tehdy, když se toto ID shoduje s odkazem na video SLIM.", widget: string, pattern: ['^[A-Za-z0-9_-]{11}$', 'Zadejte jedenáctiznakové ID videa.'] }
+            - { name: source, label: Cesta k MP4 pro web, hint: "Cesta k webové kopii stejného videa v adresáři /videos/ pro kartu SLIM v Návodech.", widget: string, pattern: ['^/videos/[A-Za-z0-9_-]+\.mp4$', 'Zadejte cestu ve tvaru /videos/nazev.mp4.'] }
+            - name: captions
+              label: Kroky montáže ve videu
+              hint: "Časované popisky videa SLIM. Časy jednotlivých kroků se nemají překrývat."
+              widget: list
+              fields:
+                - { name: start, label: Začátek v sekundách, hint: "Čas od začátku montážního videa, kdy se v Návodech zobrazí popisek.", widget: number, value_type: float, min: 0 }
+                - { name: end, label: Konec v sekundách, hint: "Čas, kdy se popisek ve videu v Návodech skryje. Musí být později než začátek.", widget: number, value_type: float, min: 0 }
+                - name: text
+                  label: Text popisku
+                  widget: object
+                  fields:
+                    - { name: cs, label: Český popisek, hint: "Krok montáže v českém videu v Návodech. Delší text rozdělte na krátké řádky, aby se vešel do vyhrazeného místa ve videu.", widget: text }
+                    - { name: en, label: Anglický popisek, hint: "Krok montáže v anglickém videu v Návodech. Delší text rozdělte na krátké řádky, aby se vešel do vyhrazeného místa ve videu.", widget: text }
 
 - name: gallery
   label: Galerie

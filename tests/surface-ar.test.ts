@@ -25,9 +25,16 @@ describe("surface preview and AR", () => {
     expect(client).toContain('link.as = "fetch"');
     expect(client).toContain('link.crossOrigin = "anonymous"');
     expect(client).toMatch(/preload\(path\);\s+if \(!loadedTextures\.has\(texture\)\) preload\(texture\);[\s\S]+await import\("@google\/model-viewer"\)/);
-    expect(client).toMatch(/await waitForSurface\(viewer, path, signal\);\s+if \(!signal\.aborted\) loadedTextures\.add\(texture\)/);
+    expect(client).toMatch(/await waitForSurface\(viewer, path, signal\);[\s\S]+if \(!hasDecorTexture\(viewer\)\) throw[\s\S]+loadedTextures\.add\(texture\)/);
     expect(client).toMatch(/poster\.hidden = !photo;[\s\S]+await waitForSurface\(viewer, path, signal\);[\s\S]+poster\.hidden = true;/);
-    expect(client).toContain("await waitForSurface(viewer, legacyPath, signal)");
+  });
+
+  test("falls back to the embedded model when the shared decor texture is missing", async () => {
+    const client = await Bun.file("src/lib/surface-preview.ts").text();
+    expect(client).toContain('getMaterialByName("Decor")?.pbrMetallicRoughness.baseColorTexture?.texture');
+    expect(client).toMatch(/const alreadyLoaded = [^;]+&& hasDecorTexture\(viewer\)/);
+    expect(client).toMatch(/if \(!hasDecorTexture\(viewer\)\) throw[\s\S]+catch \(error\) \{[\s\S]+await waitForSurface\(viewer, legacyPath, signal\)/);
+    expect(client).toMatch(/await waitForSurface\(viewer, legacyPath, signal\);[\s\S]+if \(!hasDecorTexture\(viewer\)\) throw[\s\S]+viewer\.dataset\.loaded =/);
   });
 
   test("shows all sizes and sets as one visible radio group and keeps the ready state silent", async () => {

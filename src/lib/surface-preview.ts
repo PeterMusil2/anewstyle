@@ -19,6 +19,10 @@ import {
   SURFACE_DEFAULT_FRAME, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES,
 } from "./surface-ar";
 
+function hasDecorTexture(viewer: ModelViewerElement) {
+  return Boolean(viewer.model?.getMaterialByName("Decor")?.pbrMetallicRoughness.baseColorTexture?.texture);
+}
+
 function waitForSurface(viewer: ModelViewerElement, path: string, signal: AbortSignal) {
   if (signal.aborted) return Promise.reject(signal.reason);
   if (viewer.src === path && viewer.loaded) return Promise.resolve();
@@ -109,10 +113,10 @@ export function initSurfacePreview() {
     const legacyPath = surfaceModelPath(pattern, size, lighting, "glb", landscape) + revision;
     const path = surfaceWebModelPath(pattern, size, lighting, landscape);
     const texture = surfaceWebTexturePath(pattern, lighting);
-    const loadedPath = viewer.loaded && (viewer.src === path || viewer.src === legacyPath) ? viewer.src : null;
+    const alreadyLoaded = viewer.loaded && (viewer.src === path || viewer.src === legacyPath) && hasDecorTexture(viewer);
     launch.disabled = true;
 
-    if (!loadedPath) {
+    if (!alreadyLoaded) {
       delete viewer.dataset.loaded;
       const cardImage = button.querySelector("img");
       const photo = cardImage?.currentSrc || cardImage?.getAttribute("src");
@@ -140,7 +144,7 @@ export function initSurfacePreview() {
     signal.addEventListener("abort", clearHints, { once: true });
 
     try {
-      if (!loadedPath) {
+      if (!alreadyLoaded) {
         // Start the first model alongside the library and fetch new textures
         // alongside their geometry. The loader consumes the same URLs.
         if (!customElements.get("model-viewer")) preload(path);
@@ -154,10 +158,13 @@ export function initSurfacePreview() {
       viewer.toggleAttribute("data-ar-dim-camera", isAndroid && lighting !== "off");
       viewer.toggleAttribute("data-ar-baked-halo", isAndroid && lighting === "deluxe");
       if (quickLook) viewer.iosSrc = surfaceModelPath(pattern, size, lighting, "usdz", false, finish) + revision;
-      if (!loadedPath) {
+      if (!alreadyLoaded) {
         try {
           await waitForSurface(viewer, path, signal);
-          if (!signal.aborted) loadedTextures.add(texture);
+          if (signal.aborted) return;
+          // A glTF can finish loading even when an external image failed.
+          if (!hasDecorTexture(viewer)) throw new Error("Missing shared decor texture");
+          loadedTextures.add(texture);
         } catch (error) {
           if (signal.aborted || (error instanceof DOMException && error.name === "TimeoutError")) throw error;
           await waitForSurface(viewer, legacyPath, signal);
@@ -165,6 +172,7 @@ export function initSurfacePreview() {
       }
       if (signal.aborted || !dialog.open) return;
 
+      if (!hasDecorTexture(viewer)) throw new Error("Missing decor texture");
       const frameMaterial = viewer.model?.getMaterialByName("Frame");
       if (!frameMaterial) throw new Error("Missing frame material");
       frameMaterial.pbrMetallicRoughness.setBaseColorFactor(surfaceFrameColor(finish));

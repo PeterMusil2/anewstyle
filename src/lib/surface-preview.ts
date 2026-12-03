@@ -14,9 +14,13 @@ import {
   waitForArAvailability,
   type ArBrowserIdentity,
 } from "./panel-ar";
-import { surfaceFrame, surfaceFrameColor, surfaceModelPath, SURFACE_DEFAULT_FRAME, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES } from "./surface-ar";
+import {
+  surfaceFrame, surfaceFrameColor, surfaceModelPath, surfaceWebModelPath, surfaceWebTexturePath,
+  SURFACE_DEFAULT_FRAME, SURFACE_DEFAULT_ORIENTATION, SURFACE_DEFAULT_STATE, SURFACE_STATES,
+} from "./surface-ar";
 
 function waitForSurface(viewer: ModelViewerElement, path: string, signal: AbortSignal) {
+  if (signal.aborted) return Promise.reject(signal.reason);
   if (viewer.src === path && viewer.loaded) return Promise.resolve();
   return new Promise<void>((resolve, reject) => {
     const expectedUrl = new URL(path, location.href).href;
@@ -38,7 +42,7 @@ function waitForSurface(viewer: ModelViewerElement, path: string, signal: AbortS
     };
     const onError = () => fail(new Error(`Could not load ${path}`));
     const onAbort = () => fail(signal.reason);
-    const timer = window.setTimeout(onError, 20000);
+    const timer = window.setTimeout(() => fail(new DOMException(`Timed out loading ${path}`, "TimeoutError")), 20000);
     viewer.addEventListener("load", onLoad);
     viewer.addEventListener("error", onError);
     signal.addEventListener("abort", onAbort, { once: true });
@@ -50,6 +54,8 @@ export function initSurfacePreview() {
   const dialog = document.querySelector<HTMLDialogElement>("#surface-preview");
   if (!dialog || dialog.hasAttribute("data-ready")) return;
   const viewer = dialog.querySelector<ModelViewerElement>("model-viewer");
+  const poster = dialog.querySelector<HTMLElement>("[data-surface-poster]");
+  const posterImage = dialog.querySelector<HTMLImageElement>("[data-surface-poster-image]");
   const title = dialog.querySelector<HTMLElement>("#surface-preview-title");
   const sizes = dialog.querySelector<HTMLFieldSetElement>("[data-surface-sizes]");
   const state = dialog.querySelector<HTMLSelectElement>("[data-surface-state]");
@@ -59,7 +65,7 @@ export function initSurfacePreview() {
   const actions = dialog.querySelector<HTMLElement>("[data-surface-actions]");
   const launch = dialog.querySelector<HTMLButtonElement>("[data-surface-launch]");
   const status = dialog.querySelector<HTMLElement>("[data-surface-status]");
-  if (!viewer || !title || !sizes || !state || !orientation || !orientationField || !frame || !actions || !launch || !status) return;
+  if (!viewer || !poster || !posterImage || !title || !sizes || !state || !orientation || !orientationField || !frame || !actions || !launch || !status) return;
   dialog.dataset.ready = "";
 
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-surface-pattern]"));
@@ -80,15 +86,17 @@ export function initSurfacePreview() {
   let selected: HTMLButtonElement | undefined;
   let pending: AbortController | undefined;
   let startingAr = false;
+  const loadedTextures = new Set<string>();
   const selectedSize = () => sizes.querySelector<HTMLInputElement>("input:checked")?.value;
   const showStatus = (kind?: "loading" | "error" | "unavailable" | "samsungUnavailable") => {
     status.textContent = kind ? status.dataset[kind] ?? "" : "";
   };
 
   const prepare = async () => {
-    const pattern = selected?.dataset.surfacePattern;
+    const button = selected;
+    const pattern = button?.dataset.surfacePattern;
     const size = selectedSize();
-    if (!pattern || !size) return;
+    if (!button || !pattern || !size) return;
     pending?.abort();
     const request = new AbortController();
     pending = request;
@@ -98,11 +106,46 @@ export function initSurfacePreview() {
     const landscape = orientation.value === "90" && !quickLook;
     // Phones that opened the earlier preview may still have the weaker HALO cached.
     const revision = lighting === "deluxe" ? "?v=shop-halo-1" : "";
-    const path = surfaceModelPath(pattern, size, lighting, "glb", landscape) + revision;
+    const legacyPath = surfaceModelPath(pattern, size, lighting, "glb", landscape) + revision;
+    const path = surfaceWebModelPath(pattern, size, lighting, landscape);
+    const texture = surfaceWebTexturePath(pattern, lighting);
+    const loadedPath = viewer.loaded && (viewer.src === path || viewer.src === legacyPath) ? viewer.src : null;
     launch.disabled = true;
-    showStatus("loading");
+
+    if (!loadedPath) {
+      delete viewer.dataset.loaded;
+      const cardImage = button.querySelector("img");
+      const photo = cardImage?.currentSrc || cardImage?.getAttribute("src");
+      if (photo) posterImage.src = photo;
+      const stone = pattern.startsWith("stone-");
+      poster.toggleAttribute("data-rotated", stone !== landscape);
+      poster.toggleAttribute("data-low-light", lighting === "off");
+      poster.hidden = !photo;
+      showStatus("loading");
+    }
+
+    const hints: HTMLLinkElement[] = [];
+    const preload = (href: string) => {
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "fetch";
+      link.crossOrigin = "anonymous";
+      link.href = href;
+      hints.push(link);
+      document.head.append(link);
+    };
+    const clearHints = () => {
+      for (const link of hints) link.remove();
+    };
+    signal.addEventListener("abort", clearHints, { once: true });
 
     try {
+      if (!loadedPath) {
+        // Start the first model alongside the library and fetch new textures
+        // alongside their geometry. The loader consumes the same URLs.
+        if (!customElements.get("model-viewer")) preload(path);
+        if (!loadedTextures.has(texture)) preload(texture);
+      }
       await import("@google/model-viewer");
       await customElements.whenDefined("model-viewer");
       if (signal.aborted || !dialog.open) return;
@@ -111,14 +154,22 @@ export function initSurfacePreview() {
       viewer.toggleAttribute("data-ar-dim-camera", isAndroid && lighting !== "off");
       viewer.toggleAttribute("data-ar-baked-halo", isAndroid && lighting === "deluxe");
       if (quickLook) viewer.iosSrc = surfaceModelPath(pattern, size, lighting, "usdz", false, finish) + revision;
-      if (!viewer.loaded || viewer.src !== path) delete viewer.dataset.loaded;
-      await waitForSurface(viewer, path, signal);
+      if (!loadedPath) {
+        try {
+          await waitForSurface(viewer, path, signal);
+          if (!signal.aborted) loadedTextures.add(texture);
+        } catch (error) {
+          if (signal.aborted || (error instanceof DOMException && error.name === "TimeoutError")) throw error;
+          await waitForSurface(viewer, legacyPath, signal);
+        }
+      }
       if (signal.aborted || !dialog.open) return;
 
       const frameMaterial = viewer.model?.getMaterialByName("Frame");
       if (!frameMaterial) throw new Error("Missing frame material");
       frameMaterial.pbrMetallicRoughness.setBaseColorFactor(surfaceFrameColor(finish));
       viewer.dataset.frameRal = finish;
+      poster.hidden = true;
       viewer.dataset.loaded = "";
       showStatus();
       if (!mobileAr) return;
@@ -136,6 +187,9 @@ export function initSurfacePreview() {
       if (signal.aborted) return;
       console.error("Could not prepare the surface preview:", error);
       showStatus("error");
+    } finally {
+      signal.removeEventListener("abort", clearHints);
+      clearHints();
     }
   };
 

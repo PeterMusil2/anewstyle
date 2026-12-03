@@ -1511,8 +1511,46 @@ html[data-panel-category="mineral"] [data-panel-type="stone"] {
   }
 }
 
-model-viewer.product-3d.surface-preview__viewer {
+.surface-preview__stage {
   grid-area: viewer;
+  display: grid;
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.surface-preview__poster:not([hidden]) {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  container-type: size;
+  overflow: clip;
+  padding: clamp(0.5rem, 2vw, 1.5rem);
+  background: var(--color-ink-900);
+  pointer-events: none;
+}
+
+.surface-preview__poster img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.surface-preview__poster[data-low-light] img {
+  filter: brightness(0.65);
+}
+
+.surface-preview__poster[data-rotated] img {
+  inline-size: 100cqh;
+  block-size: 100cqw;
+  max-inline-size: none;
+  transform: rotate(90deg);
+}
+
+model-viewer.product-3d.surface-preview__viewer {
   inline-size: 100%;
   block-size: auto;
   min-block-size: 0;

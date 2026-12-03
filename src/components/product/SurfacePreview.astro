@@ -30,24 +30,29 @@ const selectClass = "min-h-11 w-full min-w-0 border border-line-strong bg-ink-90
     </form>
   </div>
   <div class="surface-preview__body gap-2 p-2 md:gap-4 md:p-5">
-    <model-viewer
-      alt=""
-      loading="eager"
-      ar
-      ar-scale="auto"
-      ar-placement={PANEL_AR_PLACEMENT}
-      ar-modes={panelArModes()}
-      camera-controls
-      touch-action="pan-y"
-      interaction-prompt="none"
-      camera-orbit="0deg 90deg auto"
-      field-of-view="30deg"
-      environment-image="neutral"
-      class="product-3d surface-preview__viewer"
-    >
-      <span slot="progress-bar" class="product-3d__progress"></span>
-      <span slot="ar-button" hidden></span>
-    </model-viewer>
+    <div class="surface-preview__stage">
+      <model-viewer
+        alt=""
+        loading="eager"
+        ar
+        ar-scale="auto"
+        ar-placement={PANEL_AR_PLACEMENT}
+        ar-modes={panelArModes()}
+        camera-controls
+        touch-action="pan-y"
+        interaction-prompt="none"
+        camera-orbit="0deg 90deg auto"
+        field-of-view="30deg"
+        environment-image="neutral"
+        class="product-3d surface-preview__viewer"
+      >
+        <span slot="progress-bar" class="product-3d__progress"></span>
+        <span slot="ar-button" hidden></span>
+      </model-viewer>
+      <div class="surface-preview__poster" data-surface-poster hidden aria-hidden="true">
+        <img data-surface-poster-image alt="" width="400" height="400" decoding="async" />
+      </div>
+    </div>
     <fieldset data-surface-sizes class="surface-preview__sizes grid min-w-0 content-start gap-2">
       <legend class="pb-1 text-xs font-bold text-fg-soft sm:text-sm">{t("products.arFormat")}</legend>
       {sizeGroups.map(({ label, options }) => (

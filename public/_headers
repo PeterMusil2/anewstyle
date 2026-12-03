@@ -73,6 +73,9 @@ https://:version.:project.pages.dev/*
   Content-Type: model/vnd.usdz+zip
   Content-Disposition: inline
 
+/3d/surfaces/:pattern/preview-v1/*.jpg
+  Content-Type: image/jpeg
+
 /3d/products/*.usdz
   Content-Type: model/vnd.usdz+zip
   Content-Disposition: inline

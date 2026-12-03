@@ -15,6 +15,7 @@ export const SURFACE_FRAME_COLORS = {
 } as const;
 export type SurfaceFrame = keyof typeof SURFACE_FRAME_COLORS;
 export const SURFACE_DEFAULT_FRAME = "9005" satisfies SurfaceFrame;
+export const SURFACE_WEB_VERSION = "preview-v1";
 
 export function surfaceFrame(value: string | null | undefined): SurfaceFrame {
   const code = value?.trim().toUpperCase();
@@ -88,4 +89,20 @@ export function surfaceModelPath(
   frame: SurfaceFrame = SURFACE_DEFAULT_FRAME,
 ) {
   return `/3d/surfaces/${encodeURIComponent(pattern)}/${surfaceModelFile(option, state, format, landscape, frame)}`;
+}
+
+export function surfaceWebTextureFile(state: SurfaceState) {
+  return state === "off" ? "decor-off.jpg" : "decor-on.jpg";
+}
+
+function surfaceWebAssetPath(pattern: string, file: string) {
+  return `/3d/surfaces/${encodeURIComponent(pattern)}/${SURFACE_WEB_VERSION}/${file}`;
+}
+
+export function surfaceWebModelPath(pattern: string, option: string, state: SurfaceState, landscape = false) {
+  return surfaceWebAssetPath(pattern, surfaceModelFile(option, state, "glb", landscape));
+}
+
+export function surfaceWebTexturePath(pattern: string, state: SurfaceState) {
+  return surfaceWebAssetPath(pattern, surfaceWebTextureFile(state));
 }

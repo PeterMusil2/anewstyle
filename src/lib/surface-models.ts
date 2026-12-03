@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { zipSync } from "three/addons/libs/fflate.module.js";
-import { surfaceFrameColor, surfacePanelLayout, SURFACE_DEFAULT_FRAME, type SurfaceFrame, type SurfaceState } from "./surface-ar";
+import { surfaceFrameColor, surfacePanelLayout, surfaceWebTextureFile, SURFACE_DEFAULT_FRAME, type SurfaceFrame, type SurfaceState } from "./surface-ar";
 import { panelHaloFaces, panelHaloTexture } from "./surface-halo";
 import type { SurfacePattern } from "./surface-catalog";
 import type { SizeKey } from "./prices";
@@ -68,7 +68,7 @@ async function sourceImage(src: string) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-function surfaceTexture(pattern: SurfacePattern, state: "off" | "on") {
+export function renderSurfaceTexture(pattern: SurfacePattern, state: "off" | "on") {
   const key = `${pattern.category}:${state}:${pattern[state]}`;
   const cached = textures.get(key);
   if (cached) return cached;
@@ -95,7 +95,7 @@ function surfaceTexture(pattern: SurfacePattern, state: "off" | "on") {
   return generated;
 }
 
-function asGlb({ frame, decor, halo }: ReturnType<typeof surfaceModelFaces>, texture: Buffer, haloImage?: Buffer) {
+function asGlb({ frame, decor, halo }: ReturnType<typeof surfaceModelFaces>, texture: Buffer | string, haloImage?: Buffer) {
   const chunks: Buffer[] = [];
   const views: { buffer: 0; byteOffset: number; byteLength: number; target?: number }[] = [];
   const accessors: object[] = [];
@@ -131,7 +131,9 @@ function asGlb({ frame, decor, halo }: ReturnType<typeof surfaceModelFaces>, tex
   };
   const primitives = [primitive(frame, 0), primitive(decor, 1)];
   if (haloImage) primitives.push(primitive(halo, 2));
-  const textureView = append(texture);
+  const decorImage = typeof texture === "string"
+    ? { uri: texture }
+    : { bufferView: append(texture), mimeType: "image/jpeg" };
   const haloView = haloImage ? append(haloImage) : undefined;
   const unlit = { KHR_materials_unlit: {} };
   const json = Buffer.from(JSON.stringify({
@@ -154,7 +156,7 @@ function asGlb({ frame, decor, halo }: ReturnType<typeof surfaceModelFaces>, tex
     ],
     textures: [{ source: 0, sampler: 0 }, ...(haloImage ? [{ source: 1, sampler: 0 }] : [])],
     samplers: [{ wrapS: 33071, wrapT: 33071 }],
-    images: [{ bufferView: textureView, mimeType: "image/jpeg" }, ...(haloImage ? [{ bufferView: haloView, mimeType: "image/png" }] : [])],
+    images: [decorImage, ...(haloImage ? [{ bufferView: haloView, mimeType: "image/png" }] : [])],
     buffers: [{ byteLength: byteOffset }],
     bufferViews: views,
     accessors,
@@ -278,9 +280,20 @@ export async function renderSurfaceModel(
 ) {
   const deluxe = state === "deluxe";
   const [texture, haloImage] = await Promise.all([
-    surfaceTexture(pattern, state === "off" ? "off" : "on"),
+    renderSurfaceTexture(pattern, state === "off" ? "off" : "on"),
     deluxe ? panelHaloTexture() : undefined,
   ]);
   const geometry = surfaceModelFaces(panels, pattern.category, landscape, deluxe);
   return format === "glb" ? asGlb(geometry, texture, haloImage) : asUsdz(geometry, texture, state, frameFinish, haloImage);
+}
+
+export async function renderSurfaceWebModel(
+  category: SurfacePattern["category"],
+  panels: readonly SizeKey[],
+  state: SurfaceState,
+  landscape = false,
+) {
+  const deluxe = state === "deluxe";
+  const geometry = surfaceModelFaces(panels, category, landscape, deluxe);
+  return asGlb(geometry, surfaceWebTextureFile(state), deluxe ? await panelHaloTexture() : undefined);
 }

@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Read [`AGENTS.md`](AGENTS.md) first** – project skills (`.agents/skills/`, linked as `.claude/skills/`), the two rules for every change (content in code always gets a CMS equivalent; every change ships with tests) and the step-by-step validation process before anything goes to `master`.
 
+Web paths below are relative to `apps/web`. The nine editor-owned JSON files moved from `src/data/` to `packages/content/src/` and are imported through `@anew/content`. Run the listed commands from the repository root.
+
 ## Project Overview
 
 ANEW STYLE is a Czech product showcase website for illuminated stone panels (Rockfoil). Built with Astro 7 and Tailwind CSS 4, it features internationalization support (CS/EN) and 3D product visualization.
@@ -14,7 +16,7 @@ ANEW STYLE is a Czech product showcase website for illuminated stone panels (Roc
 bun run dev          # Astro dev server (http://localhost:4321)
 bun run build        # admin:build → images → typecheck → astro build → sitemap alias
 bun run typecheck    # astro check (TypeScript 6 API) + tsc from TypeScript 7
-bun test             # tests in tests/ (CMS parity, content, image rules)
+bun run test             # tests in tests/ (CMS parity, content, image rules)
 bun run preview      # serve the production build
 bun run cms:local    # local Decap CMS backend, then open /admin/ on the dev server
 bun run stylelint    # lint + order CSS in src/**/*.css and <style> in .astro

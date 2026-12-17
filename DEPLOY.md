@@ -1,15 +1,31 @@
 # Deployment — Cloudflare Pages
 
 The site is a static Astro build deployed to **Cloudflare Pages**. Every push to
-`master` triggers a build (`bun run build`) and Cloudflare serves `dist/`. The
+`master` triggers a build and Cloudflare serves the website workspace’s `dist/`. The
 custom domain `anewstyle.cz` points at the Pages project.
 
 - **Repository:** `PeterMusil2/anewstyle`
-- **Build command:** `bun run build`
-- **Build output directory:** `dist` (also declared in `wrangler.toml`)
+- **Root directory:** `apps/web`
+- **Build command:** `(cd ../.. && bun install --frozen-lockfile) && bun run build`
+- **Build variables:** `SKIP_DEPENDENCY_INSTALL=1`, `BUN_VERSION=1.4.3`, `NODE_VERSION=24.15.0`
+- **Include watch paths:** `apps/web/*`, `packages/content/*`, `packages/tokens/*`, `packages/ui/*`, `package.json`, `bun.lock`
+- **Build output directory:** `dist` (also declared in `apps/web/wrangler.toml`)
 - **Production branch:** `master`
 - **Build secrets:** none. `CLOUDINARY_URL` is a runtime secret of the
   `/api/cloudinary` Pages Function (CMS video and product uploads).
+
+## Move the existing Pages project
+
+Use a preview to verify the workspace build and the Pages Functions under
+`apps/web/functions/`, including GitHub OAuth, signed Cloudinary uploads,
+contact and `/mcp`. Confirm that a gallery photo is visible before publication
+with an editor session against a private repository. Schedule the production
+root change alongside the merge, after recording the current Pages configuration
+and deployment so both can be restored. Keep the existing domain and bindings.
+
+Required runtime variable names for the contact endpoint are `RESEND_API_KEY`,
+`CONTACT_TO`, `CONTACT_FROM`, `CONTACT_SHEETS_WEB_APP_URL` and
+`CONTACT_SHEETS_SHARED_SECRET` according to the enabled integrations.
 
 ## One-time Cloudflare setup
 
@@ -19,17 +35,16 @@ custom domain `anewstyle.cz` points at the Pages project.
 3. Configure the build:
    - **Production branch:** `master`
    - **Framework preset:** `Astro` (or `None` — the settings below win either way)
-   - **Build command:** `bun run build`
+   - **Root directory:** `apps/web`
+- **Build command:** `(cd ../.. && bun install --frozen-lockfile) && bun run build`
+- **Build variables:** `SKIP_DEPENDENCY_INSTALL=1`, `BUN_VERSION=1.4.3`, `NODE_VERSION=24.15.0`
+- **Include watch paths:** `apps/web/*`, `packages/content/*`, `packages/tokens/*`, `packages/ui/*`, `package.json`, `bun.lock`
    - **Build output directory:** `dist`
 4. Add environment variables (Settings → Environment variables), for the
    **Production** environment:
    - `CLOUDINARY_URL` = `cloudinary://<API_KEY>:<API_SECRET>@<CLOUD_NAME>`
      — click **Encrypt** so it's stored as a secret. Only the CMS upload
      function uses it (gallery videos, product files).
-   - Optional pins if a build ever picks the wrong runtime:
-     - `BUN_VERSION` = `1.3.1`
-     - `NODE_VERSION` = `24.15.0` (also pinned in `.node-version`, which
-       Cloudflare reads automatically)
 5. **Save and Deploy.** The first build runs immediately.
 
 ## Custom domain (anewstyle.cz)
@@ -114,7 +129,7 @@ Nothing to configure – they deploy with the site:
 
 ## Gallery media from the CMS
 
-**CMS → Galerie** lists the whole gallery (`src/data/gallery-cms.json`).
+**CMS → Galerie** lists the whole gallery (`packages/content/src/gallery-cms.json`).
 Editors need only their CMS (GitHub) login.
 
 - **Photos and 360° panoramas live in this repository.** The upload dialog

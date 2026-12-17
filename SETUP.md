@@ -1,6 +1,6 @@
 # ANEW STYLE – čo treba nastaviť po redesigne
 
-Návod krok za krokom pre vetvu `feat/redesign-tailwind4`: od lokálneho
+Návod pre web v `apps/web`: od lokálneho
 spustenia cez nasadenie a prihlasovanie do CMS až po nahrávanie médií
 (fotky a 360° do repozitára s vodoznakom, videá do Cloudinary).
 
@@ -12,7 +12,6 @@ spustenia cez nasadenie a prihlasovanie do CMS až po nahrávanie médií
    TypeScript 7, decap-server; Sass a PostCSS sú preč):
 
    ```bash
-   git checkout feat/redesign-tailwind4
    bun install
    ```
 
@@ -37,29 +36,15 @@ spustenia cez nasadenie a prihlasovanie do CMS až po nahrávanie médií
    ```
 
    Fotky a 360° nahraté lokálne sa zapíšu do pracovnej kópie
-   (`public/media/`). Videá idú aj lokálne reálne do Cloudinary.
+   (`apps/web/public/media/`). Videá idú aj lokálne reálne do Cloudinary.
 
 ---
 
-## 2. Cloudflare Pages – nasadenie vetvy
+## 2. Cloudflare Pages
 
-1. Pushni vetvu: `git push -u origin feat/redesign-tailwind4`.
-   Cloudflare spraví **preview deploy** (`*.anewstyle.pages.dev`).
-2. Skontroluj v Cloudflare → *Workers & Pages* → projekt → *Settings → Build*:
-   - Build command: `bun run build`
-   - Build output directory: `dist`
-   - (voliteľne) premenná `BUN_VERSION` – aktuálna verzia, napr. `1.3.x`
-3. *Settings → Variables and Secrets* – musí existovať (Production aj Preview):
-   - `CLOUDINARY_URL` = `cloudinary://API_KEY:API_SECRET@lukaschylik` (Encrypt)
-4. Na preview adrese skontroluj, čo som nevedel overiť ja:
-   - video v úvode stránky,
-   - fotky a 360° v galérii (súbory z `public/media/`, s vodoznakom) a videá
-     (z Cloudinary),
-   - 3D model a „Zobraz u mě doma“ (AR) na mobile.
-5. Funkcia `/mcp` beží ako Pages Function – priečinok `functions/` Cloudflare
-   nasadí automaticky, nič netreba nastavovať.
-
----
+Nastavenie koreňa projektu, zostavenia a skúšobného nasadenia nájdeš v
+[DEPLOY.md](DEPLOY.md). Verejné cesty vrátane `/mcp` zabezpečuje web a jeho
+Pages Functions v `apps/web/functions/`.
 
 ## 3. Prihlasovanie do CMS (GitHub OAuth)
 
@@ -80,7 +65,7 @@ Prihlásenie cez GitHub obsluhujú funkcie `functions/api/auth.ts` a
    (*Repo → Settings → Collaborators*).
 
 > CMS je nastavené na `https://anewstyle.cz` (`base_url` v
-> `public/admin/config.yml`), takže prihlásenie funguje až na produkčnej
+> `apps/web/public/admin/config.yml`), takže prihlásenie funguje až na produkčnej
 > doméne po zmergovaní – na `*.pages.dev` preview nie.
 
 **Ako sa publikuje:** CMS používa *editorial workflow* – zmena sa uloží ako
@@ -97,7 +82,7 @@ Editori **nepotrebujú účet v Cloudinary** ani iný účet než prihlásenie d
 
 - **Fotky a 360°** spracuje prehliadač editora: pridá vodoznak ANEW STYLE,
   vytvorí AVIF v niekoľkých šírkach a uloží ich jedným commitom do
-  repozitára (`public/media/`). Žiadna služba, nič sa neplatí.
+  repozitára (`apps/web/public/media/`). Žiadna služba, nič sa neplatí.
 - **Videá** idú priamo do Cloudinary; podpis nahrávania vydá funkcia
   `/api/cloudinary` iba tomu, kto je v CMS prihlásený GitHub účtom s právom
   zápisu do repozitára.

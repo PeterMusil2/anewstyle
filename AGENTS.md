@@ -2,6 +2,8 @@
 
 Instructions for AI coding agents working on **anewstyle.cz** – a Czech/English showcase site for illuminated stone and mineral panels (Astro 7, Tailwind CSS 4, Bun, Decap CMS, Cloudflare Pages). Architecture and conventions: [`CLAUDE.md`](CLAUDE.md). Skills adapted from [depthark/agent-web-template](https://github.com/depthark/agent-web-template).
 
+The website workspace is `apps/web`. Paths under `src/`, `public/`, `functions/`, `scripts/` and `tests/` below are relative to that workspace. CMS-managed JSON lives in `packages/content/src/`. Run commands from the repository root unless stated otherwise.
+
 ## Skills
 
 Project skills live in `.agents/skills/<name>/SKILL.md` (also linked as `.claude/skills/`). When a task matches a skill's description, read that `SKILL.md` first and follow it.
@@ -9,7 +11,7 @@ Project skills live in `.agents/skills/<name>/SKILL.md` (also linked as `.claude
 | Skill | Use when |
 | --- | --- |
 | `decap-cms` | The admin (/admin/), content model, CMS fields, editors, login, publish workflow |
-| `testing` | Every change – writing and running `bun test` (CMS parity, content, image rules) |
+| `testing` | Every change – writing and running `bun run test` (CMS parity, content, image rules) |
 | `image-pipeline` | Site images, gallery photos/360° (watermark, AVIF sets), Cloudinary videos/product files |
 | `i18n` | Any visible text, translations, a new page in cs + en |
 | `accessibility-audit` | WCAG 2.2 AA: contrast (both themes), keyboard, dialogs, forms, 320 px width |
@@ -23,7 +25,7 @@ Project skills live in `.agents/skills/<name>/SKILL.md` (also linked as `.claude
 
 For a consistent design system across the whole site, before any UI or visual change (new section, component, layout, styling, interaction):
 
-Run `npx skills use "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" --skill "ui-ux-pro-max"` and follow the generated skill instructions now. Read its complete output, redirecting it to a temporary file first if necessary. Resolve relative paths from the supporting-files directory it provides.
+Follow the installed `ui-ux-pro-max` skill for UI work and `vercel-react-best-practices` for React work. Both live in `.agents/skills/` and are pinned in `skills-lock.json`. The website has a visual parity requirement. The shop ships in Czech and English.
 
 Apply it within this project's own system, which always wins over generic advice:
 - Brand tokens only (`src/styles/global.css` `@theme`: `gold`, `ink-*`, `fg-*`, `line*`; the default Tailwind palette is disabled), every colour a `light-dark()` pair, `scheme-dark` sections stay dark.
@@ -33,13 +35,13 @@ Apply it within this project's own system, which always wins over generic advice
 
 ## Two rules for every change
 
-1. **Every content change in code gets a CMS equivalent.** If you (or the client in a commit) add or change anything editors should be able to change – texts per panel category, patterns, prices, FAQ, gallery, images – it goes into a CMS-edited JSON file in `src/data/` with a field in `public/admin/config.yml` (Czech label, hint that says where on the site it shows). Never hard-code it in a component. UI micro-copy stays in `src/i18n/*.json`. The `decap-cms` skill describes how.
+1. **Every content change in code gets a CMS equivalent.** If you (or the client in a commit) add or change anything editors should be able to change – texts per panel category, patterns, prices, FAQ, gallery, images – it goes into a CMS-edited JSON file in `packages/content/src/` with a field in `public/admin/config.yml` (Czech label, hint that says where on the site it shows). Never hard-code it in a component. UI micro-copy stays in `src/i18n/*.json`. The `decap-cms` skill describes how.
 2. **Every change ships with tests.** Add or update tests in `tests/` (`testing` skill) that fail without the change: a new CMS field is covered by the parity test plus a test of how the site reads it; a bug fix gets a regression test; logic goes into `src/lib/*.ts` so it can be tested. A change without a passing test is not done.
 
 ## Automatic test runs
 
-- **Agents (Claude Code):** a project hook (`.claude/settings.json` → `.claude/hooks/test-on-content-change.sh`) runs `bun test` after every edit to `src/data/`, `src/i18n/`, `src/lib/`, `src/components/`, `src/pages/`, `public/admin/config.yml` or `tests/`. A failure is reported back to the agent, which must fix it before continuing.
-- **Everyone else:** the GitHub Action `.github/workflows/test.yml` runs `bun test` on every push and pull request – including commits made directly on GitHub and CMS drafts. A red check means content or code drifted from the CMS; fix it with the rules above. (Cloudflare still deploys; the check does not block it.)
+- **Agents (Claude Code):** a project hook (`.claude/settings.json` → `.claude/hooks/test-on-content-change.sh`) runs `bun run test` after every edit to `src/data/`, `src/i18n/`, `src/lib/`, `src/components/`, `src/pages/`, `public/admin/config.yml` or `tests/`. A failure is reported back to the agent, which must fix it before continuing.
+- **Everyone else:** the GitHub Action `.github/workflows/test.yml` runs `bun run test` on every push and pull request – including commits made directly on GitHub and CMS drafts. A red check means content or code drifted from the CMS; fix it with the rules above. (Cloudflare still deploys; the check does not block it.)
 
 ## Validation process (run in this order before anything goes to `master`)
 
@@ -47,7 +49,7 @@ Apply it within this project's own system, which always wins over generic advice
 
 **Step 2 – Tests and types** (`testing`).
 ```bash
-bun test               # all green – includes CMS parity
+bun run test               # all green – includes CMS parity
 bun run typecheck      # 0 errors
 ```
 
@@ -64,7 +66,7 @@ bun run typecheck      # 0 errors
 bun run build          # admin:build → images → typecheck → astro build – 0 errors
 bun run preview        # production output
 ```
-Restore build noise (`git checkout -- public/_img src/data/image-manifest.json`) unless you changed site images. For content refactors, diff `dist/index.html` and `dist/en/index.html` before/after – output must be unchanged unless intended. Lighthouse not worse than before.
+Restore build noise (`git restore -- apps/web/public/_img apps/web/src/data/image-manifest.json`) unless you changed site images. For content refactors, diff `apps/web/dist/index.html` and `apps/web/dist/en/index.html` before/after – output must be unchanged unless intended. Lighthouse not worse than before.
 
 **Step 8 – SEO and agents** (`seo-audit`), if content, prices, FAQ or pages changed: JSON-LD valid, `llms.txt`, `/agent/site.json` and `/mcp` carry the new data.
 
@@ -77,7 +79,7 @@ Restore build noise (`git checkout -- public/_img src/data/image-manifest.json`)
 ```bash
 bun run dev            # http://localhost:4321 (admin at /admin/)
 bun run cms:local      # local Decap backend – writes to the working copy
-bun test               # tests
+bun run test               # tests
 bun run typecheck      # astro check + TypeScript 7
 bun run build          # full production build
 bun run preview        # serve dist/

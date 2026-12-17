@@ -1,0 +1,16 @@
+{
+  "name": "@anew/content",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./advice.json": "./src/advice.json",
+    "./manual-videos.json": "./src/manual-videos.json",
+    "./gallery-cms.json": "./src/gallery-cms.json",
+    "./products.json": "./src/products.json",
+    "./prices.json": "./src/prices.json",
+    "./stone-hero.json": "./src/stone-hero.json",
+    "./mineral-hero.json": "./src/mineral-hero.json",
+    "./material-overview.json": "./src/material-overview.json",
+    "./faq.json": "./src/faq.json"
+  }
+}

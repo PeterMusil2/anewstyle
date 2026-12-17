@@ -1,0 +1,97 @@
+---
+import Card from "../product/Card.astro";
+import SurfacePreview from "../product/SurfacePreview.astro";
+import productsData from "@anew/content/products.json";
+import SectionHeader from "../ui/SectionHeader.astro";
+import Button from "../ui/Button.astro";
+import PatternStepper from "../product/PatternStepper.astro";
+import { fanStepper, fanStyle } from "../../lib/pattern-fan";
+import { stoneSurfaces as products, mineralSurfaces as mineralPatterns } from "../../lib/surface-catalog";
+import {
+  useTranslations,
+  type Lang,
+} from "../../i18n/utils";
+
+interface Props {
+  id: string;
+  lang?: Lang;
+  panelCategory?: "stone" | "mineral";
+}
+
+const { id, lang = "cs", panelCategory } = Astro.props;
+const t = useTranslations(lang);
+
+const basePath = lang === "cs" ? "" : "/en";
+const contactPath = panelCategory
+  ? `${basePath}/?panel=${panelCategory}#contact`
+  : `${basePath}/#contact`;
+const category = panelCategory ?? "stone";
+const samplesNote = productsData.notes[category]?.[lang]?.trim() ?? "";
+
+// Touch stepper start position: the middle card is selected in the HTML, so
+// it is lifted (and animated in via @starting-style) before any script runs.
+const stoneStepper = fanStepper(products.length);
+const mineralStepper = fanStepper(mineralPatterns.length);
+
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="home-section-y home-section-divider overflow-x-clip bg-ink-800">
+  <div class="container-page flex flex-col gap-8 lg:gap-4">
+    <SectionHeader
+      id={`${id}-title`}
+      eyebrow={t("products.title")}
+      title={t(panelCategory === "mineral" ? "products.headingMineral" : "products.heading")}
+      class="lg:mx-0 lg:items-start lg:text-left lg:gap-2 lg:[&>div:first-child]:gap-2"
+    >
+      <p class="text-lg leading-relaxed text-fg-soft sm:text-xl lg:text-base">{t("products.patternPreviewHint")}</p>
+    </SectionHeader>
+
+    {(!panelCategory || panelCategory === "stone") && <div data-panel-type="stone" class="flex flex-col gap-6 lg:gap-3">
+      <div class="flex flex-col gap-2 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between lg:pb-2">
+        <h3 class="text-base font-extrabold tracking-[0.12em] uppercase">{t("products.fanCaption")}</h3>
+        <p class="text-xs font-bold tracking-caps text-gold uppercase">{t("products.patternsArBadge")}</p>
+      </div>
+      <ul class="product-list product-pattern-fan" aria-label={t("products.fanAlt")}>
+        {
+          products.map((product, index) => (
+            <li class="reveal" style={fanStyle(index, products.length)} data-active={index === stoneStepper.value && stoneStepper.show ? "" : undefined}>
+              <Card patternId={product.id} title={product.title} image={product.on} lang={lang} />
+            </li>
+          ))
+        }
+      </ul>
+      <PatternStepper id={`${id}-stone-stepper`} titles={products.map((product) => product.title)} label={t("products.stepperLabel")} />
+    </div>}
+
+    {(!panelCategory || panelCategory === "mineral") && <div data-panel-type="mineral" class="flex flex-col gap-6 lg:gap-3">
+      <div class="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between lg:pb-2">
+        <h3 class="text-base font-extrabold tracking-[0.12em] uppercase">{t("products.mineralPatternsTitle")}</h3>
+        <p class="text-xs font-bold tracking-caps text-gold uppercase">{t("products.patternsArBadge")}</p>
+      </div>
+      <ul class="product-pattern-fan product-pattern-fan--mineral" aria-label={t("products.mineralPatternsTitle")}>
+        {
+          mineralPatterns.map((pattern, index) => (
+            <li class="reveal" style={fanStyle(index, mineralPatterns.length)} data-active={index === mineralStepper.value && mineralStepper.show ? "" : undefined}>
+              <Card patternId={pattern.id} title={pattern.code} label={pattern.label} image={pattern.on} mineral lang={lang}>
+                {pattern.title && <span class="mt-1 block text-[0.55rem] font-semibold tracking-normal normal-case sm:text-[0.65rem]">{pattern.title}</span>}
+              </Card>
+            </li>
+          ))
+        }
+      </ul>
+      <PatternStepper id={`${id}-mineral-stepper`} titles={mineralPatterns.map((pattern) => pattern.label)} label={t("products.stepperLabel")} />
+    </div>}
+
+    <div class:list={[
+      "flex flex-col items-start gap-4 border border-line bg-ink-900 p-4 md:flex-row md:items-center md:gap-8 md:p-6 lg:p-4",
+      samplesNote ? "justify-between" : "justify-center",
+    ]}>
+      {samplesNote && <p class="max-w-3xl text-lg leading-relaxed text-fg-soft lg:text-base">{samplesNote}</p>}
+      <Button href={contactPath} variant="outline" class="w-full max-w-full min-w-0 shrink-0 whitespace-normal! px-3 text-center sm:w-auto sm:px-5">
+        {t("products.samplesCta")}
+      </Button>
+    </div>
+  </div>
+</section>
+
+<SurfacePreview lang={lang} />

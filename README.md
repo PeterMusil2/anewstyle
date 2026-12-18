@@ -9,10 +9,7 @@ Use Node 24.15.0 and Bun 1.4.3.
 
 ```sh
 bun install --frozen-lockfile
-bun run dev
-bun run cms:local
-bun run shop:dev
-bun run storybook
+bun run dev:all
 ```
 
 | Workspace | Local address | Responsibilities |
@@ -21,8 +18,10 @@ bun run storybook
 | `apps/eshop` | `127.0.0.1:4323` | Czech storefront, English at `/en/` and React checkout |
 | `apps/design-system` | `localhost:6006` | Storybook 11, theme and accessibility examples |
 
-Run one dev command per terminal. Start the Decap proxy in a separate terminal
-alongside the website. It writes paths relative to the repository root.
+`bun run dev:all` starts all three apps with one command.
+For individual apps, use `bun run dev`, `bun run shop:dev` or `bun run storybook`.
+Start the Decap proxy separately with `bun run cms:local` if you need to edit
+content. It writes paths relative to the repository root.
 Editor-owned JSON lives in `packages/content`. Brand tokens and button styles
 are shared with the existing site. Pricing and AR device handling live in
 `packages/pricing` and `packages/ar`.

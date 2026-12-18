@@ -77,6 +77,7 @@ Restore build noise (`git restore -- apps/web/public/_img apps/web/src/data/imag
 ## Commands
 
 ```bash
+bun run dev:all        # starts the website, shop and Storybook together
 bun run dev            # http://localhost:4321 (admin at /admin/)
 bun run cms:local      # local Decap backend – writes to the working copy
 bun run test               # tests

@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "dev": "bun run --cwd apps/web dev",
+    "dev:all": "bun run --parallel --filter './apps/*' dev",
     "admin:build": "bun run --cwd apps/web admin:build",
     "gallery:image": "bun run --cwd apps/web gallery:image",
     "watermark": "bun run --cwd apps/web watermark",

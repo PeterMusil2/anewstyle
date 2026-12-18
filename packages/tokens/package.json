@@ -1,0 +1,7 @@
+{
+  "name": "@anew/tokens",
+  "private": true,
+  "exports": {
+    "./theme.css": "./theme.css"
+  }
+}

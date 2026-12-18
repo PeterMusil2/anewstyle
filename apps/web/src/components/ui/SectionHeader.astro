@@ -4,11 +4,13 @@
  * intro copy (default slot). `layout="split"` puts the intro beside the title
  * on large screens, `center` stacks everything centred.
  */
+import { sectionClasses, sectionTitleClass, sectionIntroClass, type SectionLayout } from "@anew/ui/section-classes";
+
 interface Props {
   eyebrow?: string;
   title: string;
   as?: "h1" | "h2";
-  layout?: "center" | "split" | "left";
+  layout?: SectionLayout;
   id?: string;
   class?: string;
 }
@@ -18,28 +20,19 @@ const { eyebrow, title, as: Tag = "h2", layout = "center", id, class: className 
 const hasIntro = Astro.slots.has("default");
 ---
 
-<header
-  class:list={[
-    "reveal",
-    layout === "center" && "mx-auto flex max-w-3xl flex-col items-center gap-5 text-center",
-    layout === "left" && "flex max-w-3xl flex-col gap-5",
-    layout === "split" &&
-      "grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end lg:gap-16",
-    className,
-  ]}
->
+<header class:list={sectionClasses(layout, className)}>
   <div class="flex flex-col gap-4">
     {eyebrow && <p class="eyebrow">{eyebrow}</p>}
     <Tag
       id={id}
-      class="section-title font-display text-[2.125rem] leading-[1.05] font-black tracking-display uppercase sm:text-5xl lg:text-[3.25rem]"
+      class={sectionTitleClass}
     >
       {title}
     </Tag>
   </div>
   {
     hasIntro && (
-      <div class="section-intro flex flex-col gap-4 text-base leading-relaxed text-fg-soft lg:text-[1.0625rem]">
+      <div class={sectionIntroClass}>
         <slot />
       </div>
     )

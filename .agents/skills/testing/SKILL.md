@@ -5,11 +5,13 @@ description: Write and run tests for anewstyle.cz with bun test – CMS parity (
 
 # Testing
 
+Web application paths are relative to the `apps/web` workspace. The Decap JSON files live in `packages/content/src/` and scripts run from the monorepo root unless stated otherwise.
+
 Runner: **`bun test`** (built into Bun, no extra dependency). Tests live in `tests/**/*.test.ts` and import project code directly. They are not type-checked by `bun run typecheck` (`tests/` is excluded from `tsconfig.json`); keep them simple TypeScript.
 
 ```bash
-bun test                     # all
-bun test tests/cms-parity    # one file
+bun run test                 # all
+(cd apps/web && bun test tests/cms-parity)    # one file
 ```
 
 ## When tests run automatically

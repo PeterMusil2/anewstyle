@@ -135,3 +135,7 @@ dist
 # Generated Astro and Storybook output
 .astro/
 storybook-static/
+
+# Private Worker restoration inputs while this repository is public
+/apps/eshop/worker/
+.wrangler/

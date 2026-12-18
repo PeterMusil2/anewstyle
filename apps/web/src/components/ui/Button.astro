@@ -5,7 +5,7 @@
  */
 import type { HTMLAttributes } from "astro/types";
 
-type Variant = "primary" | "outline" | "transparent" | "ghost" | "link";
+import { buttonClasses, type ButtonVariant as Variant } from "@anew/ui/button-classes";
 type Size = "md" | "sm";
 
 interface Props extends Omit<HTMLAttributes<"a"> & HTMLAttributes<"button">, "type"> {
@@ -25,27 +25,7 @@ const {
   ...attrs
 } = Astro.props;
 
-const base =
-  "group/btn inline-flex items-center justify-center gap-2.5 whitespace-nowrap text-center font-extrabold uppercase tracking-caps no-underline transition-colors duration-200 ease-out-soft cursor-pointer disabled:cursor-wait disabled:opacity-60";
-
-const sizes: Record<Size, string> = {
-  md: "min-h-13 px-7 text-sm",
-  sm: "min-h-11 px-5 text-xs",
-};
-
-const variants: Record<Variant, string> = {
-  primary:
-    "border border-gold bg-gold text-ink hover:border-gold-light hover:bg-gold-light",
-  outline:
-    "border border-gold text-gold hover:bg-gold hover:text-ink",
-  transparent:
-    "border border-line-bold bg-transparent text-fg hover:border-gold hover:bg-gold hover:text-ink",
-  ghost:
-    "border border-line-bold text-fg hover:border-fg",
-  link: "min-h-11 px-0! text-gold hover:text-gold-light",
-};
-
-const classes = [base, sizes[size], variants[variant], className];
+const classes = buttonClasses(variant, size, className);
 ---
 
 {

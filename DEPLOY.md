@@ -151,3 +151,28 @@ Editors need only their CMS (GitHub) login.
 - Product photos and 3D files picked in the CMS still go to Cloudinary
   (`AnewStyle/Products/…`); the site accepts both Cloudinary URLs and the
   older file names in `public/`.
+
+## Store and Storybook release
+
+The current test store and the prepared production Worker keep their existing
+domains and databases. Use a separate staging Worker and D1 binding for the
+monorepo. The current Worker caches only shared catalogue responses for 45
+seconds and overlays cart availability per request. Preserve this behavior
+and validate quotes against D1 at checkout.
+
+1. Reconcile the original shop source with the recovered version and move
+   it into version control after the repository visibility has changed.
+   Keep the server entry point and migrations outside the store's static
+   asset directory and disable public source maps.
+2. Run the Worker integration suite against fresh local D1 and review the
+   Czech and English checkout, legal content and AR on real devices.
+3. Build the store static assets and use them as the new Worker's asset
+   directory. Configure its new D1 binding, versioned migrations, runtime
+   payment variables and Cloudflare Access for the administrative routes.
+4. Verify the staging domain's cache headers and gzip/Brotli negotiation.
+   Publish Storybook from `apps/design-system/dist` in a separate Pages project
+   with watch paths for `apps/design-system/*`, `packages/tokens/*` and
+   `packages/ui/*`.
+5. After approval, switch the store domain and update the centralized store
+   link on the website. Keep the prior deployment and domain assignment
+   available for rollback.

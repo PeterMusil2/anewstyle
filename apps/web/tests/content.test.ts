@@ -1120,7 +1120,9 @@ describe("i18n", () => {
     expect(header).toContain('home ? "left-1/2 -translate-x-1/2" : "left-5 md:left-10"');
     const sectionHeader = await Bun.file("src/components/ui/SectionHeader.astro").text();
     expect(sectionHeader).toContain('layout = "center"');
-    expect(sectionHeader).toContain('layout === "center" && "mx-auto flex max-w-3xl flex-col items-center gap-5 text-center"');
+    expect(sectionHeader).toContain("sectionClasses(layout, className)");
+    const { sectionClasses } = await import("@anew/ui/section-classes");
+    expect(sectionClasses("center")).toContain("mx-auto flex max-w-3xl flex-col items-center gap-5 text-center");
     const priceList = await Bun.file("src/components/sections/PriceList.astro").text();
     expect(priceList).toContain('class="reveal flex flex-col items-center gap-3 text-center short:gap-2 lg:items-start lg:text-left"');
     const panelLanding = await Bun.file("src/components/pages/PanelLanding.astro").text();

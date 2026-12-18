@@ -1,0 +1,22 @@
+{
+  "name": "@anew/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./button-classes": "./src/button-classes.ts",
+    "./button": "./src/button.tsx",
+    "./section-classes": "./src/section-classes.ts",
+    "./section-header": "./src/section-header.tsx",
+    "./fields": "./src/fields.tsx",
+    "./overlays": "./src/overlays.tsx",
+    "./theme-toggle": "./src/theme-toggle.tsx",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "react-aria-components": "^1.23.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

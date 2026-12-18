@@ -1,0 +1,16 @@
+{
+  "name": "@anew/pricing",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/website.ts",
+    "./money": "./src/money.ts",
+    "./shop": "./src/shop.ts"
+  },
+  "dependencies": {
+    "@anew/content": "workspace:*"
+  },
+  "scripts": {
+    "test": "bun test"
+  }
+}

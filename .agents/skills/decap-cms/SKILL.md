@@ -5,6 +5,8 @@ description: The Decap CMS admin at /admin/ – config.yml collections (Galerie,
 
 # Decap CMS
 
+Web application paths are relative to the `apps/web` workspace. The Decap JSON files live in `packages/content/src/` and scripts run from the monorepo root unless stated otherwise.
+
 ## Pieces
 
 | File | Role |
@@ -22,10 +24,10 @@ description: The Decap CMS admin at /admin/ – config.yml collections (Galerie,
 
 | Collection | File | Rendered by |
 | --- | --- | --- |
-| Galerie | `src/data/gallery-cms.json` | `src/lib/gallery.ts` → `Showroom.astro` |
-| Vzory panelů | `src/data/products.json` (`items` stone, `mineral` textures) | `Products.astro`, `Card.astro`, `site-data.ts` |
-| Ceník | `src/data/prices.json` (versions, features, `mineralSurcharge`) | `PriceList.astro`, `site-data.ts` |
-| Časté dotazy | `src/data/faq.json` (`answer`, optional `answerMineral`, `hideInMineral`) | `Faq.astro`, `structured-data.ts`, `site-data.ts` |
+| Galerie | `packages/content/src/gallery-cms.json` | `src/lib/gallery.ts` → `Showroom.astro` |
+| Vzory panelů | `packages/content/src/products.json` (`items` stone, `mineral` textures) | `Products.astro`, `Card.astro`, `site-data.ts` |
+| Ceník | `packages/content/src/prices.json` (versions, features, `mineralSurcharge`) | `PriceList.astro`, `site-data.ts` |
+| Časté dotazy | `packages/content/src/faq.json` (`answer`, optional `answerMineral`, `hideInMineral`) | `Faq.astro`, `structured-data.ts`, `site-data.ts` |
 
 UI texts are **not** in the CMS – they live in `src/i18n/cs.json` / `en.json` (see `i18n`).
 

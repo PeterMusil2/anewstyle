@@ -1,0 +1,1978 @@
+[
+  {
+    "id": "xxxl-51",
+    "pattern": "51",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-51-on.webp",
+    "off": "assets/bonus/xxxl-51-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-51",
+    "pattern": "51",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-51-on.webp",
+    "off": "assets/bonus/set-lll-51-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-51",
+    "pattern": "51",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-51-on.webp",
+    "off": "assets/bonus/set-xlxl-51-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-51",
+    "pattern": "51",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-51-on.webp",
+    "off": "assets/bonus/set-lxxl-51-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-65",
+    "pattern": "65",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-65-on.webp",
+    "off": "assets/bonus/xxxl-65-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-65",
+    "pattern": "65",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-65-on.webp",
+    "off": "assets/bonus/set-lll-65-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-65",
+    "pattern": "65",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-65-on.webp",
+    "off": "assets/bonus/set-xlxl-65-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-65",
+    "pattern": "65",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-65-on.webp",
+    "off": "assets/bonus/set-lxxl-65-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-68",
+    "pattern": "68",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-68-on.webp",
+    "off": "assets/bonus/xxxl-68-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-68",
+    "pattern": "68",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-68-on.webp",
+    "off": "assets/bonus/set-lll-68-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-68",
+    "pattern": "68",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-68-on.webp",
+    "off": "assets/bonus/set-xlxl-68-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-68",
+    "pattern": "68",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-68-on.webp",
+    "off": "assets/bonus/set-lxxl-68-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-55b",
+    "pattern": "55B",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-55b-on.webp",
+    "off": "assets/bonus/xxxl-55b-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-55b",
+    "pattern": "55B",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-55b-on.webp",
+    "off": "assets/bonus/set-lll-55b-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-55b",
+    "pattern": "55B",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-55b-on.webp",
+    "off": "assets/bonus/set-xlxl-55b-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-55b",
+    "pattern": "55B",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-55b-on.webp",
+    "off": "assets/bonus/set-lxxl-55b-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-56",
+    "pattern": "56",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-56-on.webp",
+    "off": "assets/bonus/xxxl-56-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-56",
+    "pattern": "56",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-56-on.webp",
+    "off": "assets/bonus/set-lll-56-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-56",
+    "pattern": "56",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-56-on.webp",
+    "off": "assets/bonus/set-xlxl-56-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-56",
+    "pattern": "56",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-56-on.webp",
+    "off": "assets/bonus/set-lxxl-56-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-69a",
+    "pattern": "69A",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-69a-on.webp",
+    "off": "assets/bonus/xxxl-69a-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-69a",
+    "pattern": "69A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-69a-on.webp",
+    "off": "assets/bonus/set-lll-69a-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-69a",
+    "pattern": "69A",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-69a-on.webp",
+    "off": "assets/bonus/set-xlxl-69a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-69a",
+    "pattern": "69A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-69a-on.webp",
+    "off": "assets/bonus/set-lxxl-69a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-70a",
+    "pattern": "70A",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-70a-on.webp",
+    "off": "assets/bonus/xxxl-70a-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-70a",
+    "pattern": "70A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-70a-on.webp",
+    "off": "assets/bonus/set-lll-70a-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-70a",
+    "pattern": "70A",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-70a-on.webp",
+    "off": "assets/bonus/set-xlxl-70a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-70a",
+    "pattern": "70A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-70a-on.webp",
+    "off": "assets/bonus/set-lxxl-70a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-71a",
+    "pattern": "71A",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-71a-on.webp",
+    "off": "assets/bonus/xxxl-71a-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-71a",
+    "pattern": "71A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-71a-on.webp",
+    "off": "assets/bonus/set-lll-71a-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-71a",
+    "pattern": "71A",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-71a-on.webp",
+    "off": "assets/bonus/set-xlxl-71a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-71a",
+    "pattern": "71A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-71a-on.webp",
+    "off": "assets/bonus/set-lxxl-71a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-37",
+    "pattern": "37",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-37-on.webp",
+    "off": "assets/bonus/xxxl-37-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-37",
+    "pattern": "37",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-37-on.webp",
+    "off": "assets/bonus/set-lll-37-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-37",
+    "pattern": "37",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-37-on.webp",
+    "off": "assets/bonus/set-xlxl-37-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-37",
+    "pattern": "37",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-37-on.webp",
+    "off": "assets/bonus/set-lxxl-37-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-63b",
+    "pattern": "63B",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-63b-on.webp",
+    "off": "assets/bonus/xxxl-63b-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-63b",
+    "pattern": "63B",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-63b-on.webp",
+    "off": "assets/bonus/set-lll-63b-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-63b",
+    "pattern": "63B",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-63b-on.webp",
+    "off": "assets/bonus/set-xlxl-63b-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-63b",
+    "pattern": "63B",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-63b-on.webp",
+    "off": "assets/bonus/set-lxxl-63b-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-76a",
+    "pattern": "76A",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-76a-on.webp",
+    "off": "assets/bonus/xxxl-76a-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-76a",
+    "pattern": "76A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-76a-on.webp",
+    "off": "assets/bonus/set-lll-76a-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-76a",
+    "pattern": "76A",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-76a-on.webp",
+    "off": "assets/bonus/set-xlxl-76a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-76a",
+    "pattern": "76A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-76a-on.webp",
+    "off": "assets/bonus/set-lxxl-76a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-77a",
+    "pattern": "77A",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-77a-on.webp",
+    "off": "assets/bonus/xxxl-77a-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-77a",
+    "pattern": "77A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-77a-on.webp",
+    "off": "assets/bonus/set-lll-77a-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-77a",
+    "pattern": "77A",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-77a-on.webp",
+    "off": "assets/bonus/set-xlxl-77a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-77a",
+    "pattern": "77A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-77a-on.webp",
+    "off": "assets/bonus/set-lxxl-77a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-75a",
+    "pattern": "75A",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-75a-on.webp",
+    "off": "assets/bonus/xxxl-75a-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-75a",
+    "pattern": "75A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-75a-on.webp",
+    "off": "assets/bonus/set-lll-75a-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-75a",
+    "pattern": "75A",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-75a-on.webp",
+    "off": "assets/bonus/set-xlxl-75a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-75a",
+    "pattern": "75A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-75a-on.webp",
+    "off": "assets/bonus/set-lxxl-75a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-57b",
+    "pattern": "57B",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-57b-on.webp",
+    "off": "assets/bonus/xxxl-57b-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-57b",
+    "pattern": "57B",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-57b-on.webp",
+    "off": "assets/bonus/set-lll-57b-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-57b",
+    "pattern": "57B",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-57b-on.webp",
+    "off": "assets/bonus/set-xlxl-57b-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-57b",
+    "pattern": "57B",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-57b-on.webp",
+    "off": "assets/bonus/set-lxxl-57b-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-61a",
+    "pattern": "61A",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-61a-on.webp",
+    "off": "assets/bonus/xxxl-61a-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-61a",
+    "pattern": "61A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-61a-on.webp",
+    "off": "assets/bonus/set-lll-61a-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-61a",
+    "pattern": "61A",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-61a-on.webp",
+    "off": "assets/bonus/set-xlxl-61a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-61a",
+    "pattern": "61A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-61a-on.webp",
+    "off": "assets/bonus/set-lxxl-61a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-58a",
+    "pattern": "58A",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-58a-on.webp",
+    "off": "assets/bonus/xxxl-58a-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-58a",
+    "pattern": "58A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-58a-on.webp",
+    "off": "assets/bonus/set-lll-58a-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-58a",
+    "pattern": "58A",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-58a-on.webp",
+    "off": "assets/bonus/set-xlxl-58a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-58a",
+    "pattern": "58A",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-58a-on.webp",
+    "off": "assets/bonus/set-lxxl-58a-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "xxxl-42b",
+    "pattern": "42B",
+    "size": "XXXL",
+    "sizes": [
+      "XXXL"
+    ],
+    "widths": [
+      1200
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxxl-42b-on.webp",
+    "off": "assets/bonus/xxxl-42b-off.webp",
+    "prices": {
+      "SLIM": 49900,
+      "BASIC": 73900,
+      "DELUXE": 78900
+    }
+  },
+  {
+    "id": "set-lll-42b",
+    "pattern": "42B",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "L",
+      "L"
+    ],
+    "widths": [
+      400,
+      400,
+      400
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-lll-42b-on.webp",
+    "off": "assets/bonus/set-lll-42b-off.webp",
+    "prices": {
+      "SLIM": 54300,
+      "BASIC": 75700,
+      "DELUXE": 86400
+    }
+  },
+  {
+    "id": "set-xlxl-42b",
+    "pattern": "42B",
+    "size": "XXXL",
+    "sizes": [
+      "XL",
+      "XL"
+    ],
+    "widths": [
+      600,
+      600
+    ],
+    "isSet": true,
+    "canReverse": false,
+    "on": "assets/bonus/set-xlxl-42b-on.webp",
+    "off": "assets/bonus/set-xlxl-42b-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 73900,
+      "DELUXE": 82600
+    }
+  },
+  {
+    "id": "set-lxxl-42b",
+    "pattern": "42B",
+    "size": "XXXL",
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "widths": [
+      400,
+      800
+    ],
+    "isSet": true,
+    "canReverse": true,
+    "on": "assets/bonus/set-lxxl-42b-on.webp",
+    "off": "assets/bonus/set-lxxl-42b-off.webp",
+    "prices": {
+      "SLIM": 52400,
+      "BASIC": 74200,
+      "DELUXE": 82700
+    }
+  },
+  {
+    "id": "l-36b",
+    "pattern": "36B",
+    "size": "L",
+    "sizes": [
+      "L"
+    ],
+    "widths": [
+      400
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/l-36b-on.webp",
+    "off": "assets/bonus/l-36b-off.webp",
+    "prices": {
+      "SLIM": 18600,
+      "BASIC": 25900,
+      "DELUXE": 29800
+    }
+  },
+  {
+    "id": "xl-36b",
+    "pattern": "36B",
+    "size": "XL",
+    "sizes": [
+      "XL"
+    ],
+    "widths": [
+      600
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xl-36b-on.webp",
+    "off": "assets/bonus/xl-36b-off.webp",
+    "prices": {
+      "SLIM": 26950,
+      "BASIC": 37950,
+      "DELUXE": 42800
+    }
+  },
+  {
+    "id": "xxl-36b",
+    "pattern": "36B",
+    "size": "XXL",
+    "sizes": [
+      "XXL"
+    ],
+    "widths": [
+      800
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxl-36b-on.webp",
+    "off": "assets/bonus/xxl-36b-off.webp",
+    "prices": {
+      "SLIM": 35300,
+      "BASIC": 50300,
+      "DELUXE": 55900
+    }
+  },
+  {
+    "id": "l-19",
+    "pattern": "19",
+    "size": "L",
+    "sizes": [
+      "L"
+    ],
+    "widths": [
+      400
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/l-19-on.webp",
+    "off": "assets/bonus/l-19-off.webp",
+    "prices": {
+      "SLIM": 18600,
+      "BASIC": 25900,
+      "DELUXE": 29800
+    }
+  },
+  {
+    "id": "xl-19",
+    "pattern": "19",
+    "size": "XL",
+    "sizes": [
+      "XL"
+    ],
+    "widths": [
+      600
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xl-19-on.webp",
+    "off": "assets/bonus/xl-19-off.webp",
+    "prices": {
+      "SLIM": 26950,
+      "BASIC": 37950,
+      "DELUXE": 42800
+    }
+  },
+  {
+    "id": "xxl-19",
+    "pattern": "19",
+    "size": "XXL",
+    "sizes": [
+      "XXL"
+    ],
+    "widths": [
+      800
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxl-19-on.webp",
+    "off": "assets/bonus/xxl-19-off.webp",
+    "prices": {
+      "SLIM": 35300,
+      "BASIC": 50300,
+      "DELUXE": 55900
+    }
+  },
+  {
+    "id": "l-34b",
+    "pattern": "34B",
+    "size": "L",
+    "sizes": [
+      "L"
+    ],
+    "widths": [
+      400
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/l-34b-on.webp",
+    "off": "assets/bonus/l-34b-off.webp",
+    "prices": {
+      "SLIM": 18600,
+      "BASIC": 25900,
+      "DELUXE": 29800
+    }
+  },
+  {
+    "id": "xl-34b",
+    "pattern": "34B",
+    "size": "XL",
+    "sizes": [
+      "XL"
+    ],
+    "widths": [
+      600
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xl-34b-on.webp",
+    "off": "assets/bonus/xl-34b-off.webp",
+    "prices": {
+      "SLIM": 26950,
+      "BASIC": 37950,
+      "DELUXE": 42800
+    }
+  },
+  {
+    "id": "xxl-34b",
+    "pattern": "34B",
+    "size": "XXL",
+    "sizes": [
+      "XXL"
+    ],
+    "widths": [
+      800
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxl-34b-on.webp",
+    "off": "assets/bonus/xxl-34b-off.webp",
+    "prices": {
+      "SLIM": 35300,
+      "BASIC": 50300,
+      "DELUXE": 55900
+    }
+  },
+  {
+    "id": "l-24b",
+    "pattern": "24B",
+    "size": "L",
+    "sizes": [
+      "L"
+    ],
+    "widths": [
+      400
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/l-24b-on.webp",
+    "off": "assets/bonus/l-24b-off.webp",
+    "prices": {
+      "SLIM": 18600,
+      "BASIC": 25900,
+      "DELUXE": 29800
+    }
+  },
+  {
+    "id": "xl-24b",
+    "pattern": "24B",
+    "size": "XL",
+    "sizes": [
+      "XL"
+    ],
+    "widths": [
+      600
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xl-24b-on.webp",
+    "off": "assets/bonus/xl-24b-off.webp",
+    "prices": {
+      "SLIM": 26950,
+      "BASIC": 37950,
+      "DELUXE": 42800
+    }
+  },
+  {
+    "id": "xxl-24b",
+    "pattern": "24B",
+    "size": "XXL",
+    "sizes": [
+      "XXL"
+    ],
+    "widths": [
+      800
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxl-24b-on.webp",
+    "off": "assets/bonus/xxl-24b-off.webp",
+    "prices": {
+      "SLIM": 35300,
+      "BASIC": 50300,
+      "DELUXE": 55900
+    }
+  },
+  {
+    "id": "l-72",
+    "pattern": "72",
+    "size": "L",
+    "sizes": [
+      "L"
+    ],
+    "widths": [
+      400
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/l-72-on.webp",
+    "off": "assets/bonus/l-72-off.webp",
+    "prices": {
+      "SLIM": 18600,
+      "BASIC": 25900,
+      "DELUXE": 29800
+    }
+  },
+  {
+    "id": "xl-72",
+    "pattern": "72",
+    "size": "XL",
+    "sizes": [
+      "XL"
+    ],
+    "widths": [
+      600
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xl-72-on.webp",
+    "off": "assets/bonus/xl-72-off.webp",
+    "prices": {
+      "SLIM": 26950,
+      "BASIC": 37950,
+      "DELUXE": 42800
+    }
+  },
+  {
+    "id": "xxl-72",
+    "pattern": "72",
+    "size": "XXL",
+    "sizes": [
+      "XXL"
+    ],
+    "widths": [
+      800
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxl-72-on.webp",
+    "off": "assets/bonus/xxl-72-off.webp",
+    "prices": {
+      "SLIM": 35300,
+      "BASIC": 50300,
+      "DELUXE": 55900
+    }
+  },
+  {
+    "id": "l-73",
+    "pattern": "73",
+    "size": "L",
+    "sizes": [
+      "L"
+    ],
+    "widths": [
+      400
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/l-73-on.webp",
+    "off": "assets/bonus/l-73-off.webp",
+    "prices": {
+      "SLIM": 18600,
+      "BASIC": 25900,
+      "DELUXE": 29800
+    }
+  },
+  {
+    "id": "xl-73",
+    "pattern": "73",
+    "size": "XL",
+    "sizes": [
+      "XL"
+    ],
+    "widths": [
+      600
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xl-73-on.webp",
+    "off": "assets/bonus/xl-73-off.webp",
+    "prices": {
+      "SLIM": 26950,
+      "BASIC": 37950,
+      "DELUXE": 42800
+    }
+  },
+  {
+    "id": "xxl-73",
+    "pattern": "73",
+    "size": "XXL",
+    "sizes": [
+      "XXL"
+    ],
+    "widths": [
+      800
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxl-73-on.webp",
+    "off": "assets/bonus/xxl-73-off.webp",
+    "prices": {
+      "SLIM": 35300,
+      "BASIC": 50300,
+      "DELUXE": 55900
+    }
+  },
+  {
+    "id": "l-74a",
+    "pattern": "74A",
+    "size": "L",
+    "sizes": [
+      "L"
+    ],
+    "widths": [
+      400
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/l-74a-on.webp",
+    "off": "assets/bonus/l-74a-off.webp",
+    "prices": {
+      "SLIM": 18600,
+      "BASIC": 25900,
+      "DELUXE": 29800
+    }
+  },
+  {
+    "id": "xl-74a",
+    "pattern": "74A",
+    "size": "XL",
+    "sizes": [
+      "XL"
+    ],
+    "widths": [
+      600
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xl-74a-on.webp",
+    "off": "assets/bonus/xl-74a-off.webp",
+    "prices": {
+      "SLIM": 26950,
+      "BASIC": 37950,
+      "DELUXE": 42800
+    }
+  },
+  {
+    "id": "xxl-74a",
+    "pattern": "74A",
+    "size": "XXL",
+    "sizes": [
+      "XXL"
+    ],
+    "widths": [
+      800
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxl-74a-on.webp",
+    "off": "assets/bonus/xxl-74a-off.webp",
+    "prices": {
+      "SLIM": 35300,
+      "BASIC": 50300,
+      "DELUXE": 55900
+    }
+  },
+  {
+    "id": "l-78",
+    "pattern": "78",
+    "size": "L",
+    "sizes": [
+      "L"
+    ],
+    "widths": [
+      400
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/l-78-on.webp",
+    "off": "assets/bonus/l-78-off.webp",
+    "prices": {
+      "SLIM": 18600,
+      "BASIC": 25900,
+      "DELUXE": 29800
+    }
+  },
+  {
+    "id": "xl-78",
+    "pattern": "78",
+    "size": "XL",
+    "sizes": [
+      "XL"
+    ],
+    "widths": [
+      600
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xl-78-on.webp",
+    "off": "assets/bonus/xl-78-off.webp",
+    "prices": {
+      "SLIM": 26950,
+      "BASIC": 37950,
+      "DELUXE": 42800
+    }
+  },
+  {
+    "id": "xxl-78",
+    "pattern": "78",
+    "size": "XXL",
+    "sizes": [
+      "XXL"
+    ],
+    "widths": [
+      800
+    ],
+    "isSet": false,
+    "canReverse": false,
+    "on": "assets/bonus/xxl-78-on.webp",
+    "off": "assets/bonus/xxl-78-off.webp",
+    "prices": {
+      "SLIM": 35300,
+      "BASIC": 50300,
+      "DELUXE": 55900
+    }
+  }
+]

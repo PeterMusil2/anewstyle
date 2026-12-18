@@ -1,0 +1,9 @@
+{
+  "name": "@anew/ar",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./panel": "./src/panel.ts",
+    "./frame": "./src/frame.ts"
+  }
+}

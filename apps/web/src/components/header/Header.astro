@@ -1,4 +1,5 @@
 ---
+import { SHOP_ORIGIN } from "../../lib/shop-links";
 import Icon from "../icons/Icon.astro";
 import Button from "../ui/Button.astro";
 import Picture from "../ui/Picture.astro";
@@ -113,7 +114,7 @@ const panelHero = home || !panelCategory ? undefined : panelCategory === "minera
       </Button>
     )}
     <Button
-      href="https://www.anewstyle-eshop.cz"
+      href={SHOP_ORIGIN}
       variant="ghost"
       rel="external"
       target="_blank"

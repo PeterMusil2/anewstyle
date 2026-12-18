@@ -5,6 +5,7 @@
  * files (prices.json, faq.json, products.json, material-overview.json). Both panel categories –
  * stone and mineral – are covered, like on the pages.
  */
+import { SHOP_URL as ESHOP_URL } from "./shop-links";
 import prices from "@anew/content/prices.json";
 import productsData from "@anew/content/products.json";
 import materialOverviewData from "@anew/content/material-overview.json";
@@ -20,7 +21,6 @@ export type Lang = "cs" | "en";
 export type SizeKey = keyof Price;
 
 export const SITE_URL = "https://anewstyle.cz";
-const ESHOP_URL = "https://www.anewstyle-eshop.cz/";
 const VAT_RATE = 0.21;
 export const CURRENCY = "CZK";
 

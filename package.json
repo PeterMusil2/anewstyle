@@ -18,14 +18,23 @@
     "models:wildlife-normals": "bun run --cwd apps/web models:wildlife-normals",
     "models:product-relief": "bun run --cwd apps/web models:product-relief",
     "models:ar-landscape": "bun run --cwd apps/web models:ar-landscape",
-    "typecheck": "bun run --cwd apps/web typecheck",
-    "test": "bun run --cwd apps/web test",
-    "build": "bun run --cwd apps/web build",
+    "typecheck": "bun run --sequential --if-present --workspaces typecheck",
+    "test": "bun run --sequential --if-present --workspaces test",
+    "build": "bun run --sequential --if-present --workspaces build",
     "preview": "bun run --cwd apps/web preview",
     "astro": "bun run --cwd apps/web astro",
     "stylelint": "bun run --cwd apps/web stylelint",
     "images": "bun run --cwd apps/web images",
-    "cms:local": "BIND_HOST=127.0.0.1 decap-server"
+    "cms:local": "BIND_HOST=127.0.0.1 decap-server",
+    "web:dev": "bun run --cwd apps/web dev",
+    "web:build": "bun run --cwd apps/web build",
+    "shop:dev": "bun run --cwd apps/eshop dev",
+    "shop:build": "bun run --cwd apps/eshop build",
+    "shop:preview": "bun run --cwd apps/eshop preview",
+    "storybook": "bun run --cwd apps/design-system dev",
+    "storybook:build": "bun run --cwd apps/design-system build",
+    "shop:test:worker": "bun run --cwd apps/eshop test:worker",
+    "shop:price-sql": "bun packages/pricing/src/sync-d1.ts"
   },
   "devDependencies": {
     "decap-server": "^3.11.5"

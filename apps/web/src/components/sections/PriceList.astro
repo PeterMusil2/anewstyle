@@ -4,6 +4,7 @@
  * price and preview image is rendered for all four sizes and effects.css shows
  * the ones matching the checked radio with :has() – no JavaScript needed.
  */
+import { SHOP_URL } from "../../lib/shop-links";
 import prices from "@anew/content/prices.json";
 import type { PricesData } from "./PriceList.types";
 import { getStonePanelSets, MINERAL_FEATURE_KEYS, PANEL_WIDTH_MM, priceFor, type PanelCategory, type SizeKey } from "../../lib/prices";
@@ -370,7 +371,7 @@ const activeSetRules = sets.map((_, index) =>
                     {t("price.inquire")}
                   </Button>}
                   <a
-                    href="https://www.anewstyle-eshop.cz/"
+                    href={SHOP_URL}
                     rel="external"
                     target="_blank"
                     class="grid size-11 shrink-0 place-items-center border border-line-strong text-fg-soft transition-colors hover:border-gold hover:text-gold"

@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@anew/tokens/theme.css";
+@import "@anew/ui/styles.css";
+@source "../../../packages/ui/src";
+
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+body { color: var(--color-fg); background: var(--color-ink); font-family: var(--font-sans); }

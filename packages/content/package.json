@@ -11,6 +11,7 @@
     "./stone-hero.json": "./src/stone-hero.json",
     "./mineral-hero.json": "./src/mineral-hero.json",
     "./material-overview.json": "./src/material-overview.json",
-    "./faq.json": "./src/faq.json"
+    "./faq.json": "./src/faq.json",
+    "./prices.types": "./src/prices.types.ts"
   }
 }

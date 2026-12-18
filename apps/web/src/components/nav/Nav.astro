@@ -1,4 +1,5 @@
 ---
+import { SHOP_URL as eshopUrl } from "../../lib/shop-links";
 import NavItem from "./NavItem.astro";
 import InfoNavItem from "./InfoNavItem.astro";
 import PanelNavSwitch from "./PanelNavSwitch.astro";
@@ -20,7 +21,6 @@ const t = useTranslations(lang);
 const basePath = lang === "cs" ? "" : "/en";
 const normalizedPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isHomePage = normalizedPath === (lang === "cs" ? "/" : "/en");
-const eshopUrl = "https://www.anewstyle-eshop.cz/";
 
 const galleryLink = { href: `${basePath}/gallery/`, text: t("nav.gallery") };
 const contactLink = {

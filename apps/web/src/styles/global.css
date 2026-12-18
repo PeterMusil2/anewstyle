@@ -12,73 +12,11 @@
  */
 @import "tailwindcss";
 @import "./effects.css";
+@import "@anew/tokens/theme.css";
 
-@theme {
-  /* Reset the default palette – brand tokens only. */
-  --color-*: initial;
-
-  --color-white: #ffffff;
-  --color-black: #000000;
-  --color-transparent: transparent;
-  --color-current: currentColor;
-
-  /*
-   * Every colour is a light-dark() pair, so the active `color-scheme`
-   * decides the theme per element. The hero opts into a protected dark scheme.
-   * Light values are checked for WCAG AA on the light grounds.
-   */
-
-  /* Gold – the brand accent (#A38C52). Light mode uses a deeper shade of the
-     same hue so gold text keeps 4.5:1 on ivory. */
-  --color-gold: light-dark(#7d6a3a, #a38c52);
-  --color-gold-light: light-dark(#5f5029, #b7a370);
-  --color-gold-pale: light-dark(#efe4c8, #e6d3a0);
-
-  /* Ink – the surface scale: page ground first, raised surfaces after. */
-  --color-ink: light-dark(#faf9f5, #000000);
-  --color-ink-950: light-dark(#f5f3ee, #050505);
-  --color-ink-900: light-dark(#ffffff, #0a0a0a);
-  --color-ink-850: light-dark(#f1eee6, #121212);
-  --color-ink-800: light-dark(#ffffff, #171717);
-  --color-ink-750: light-dark(#f8f1df, #1c1a15); /* warm surface for highlighted cards */
-  --color-ink-700: light-dark(#e4e0d6, #1e1e1e);
-
-  /* Text – every step passes WCAG AA on its theme's grounds. */
-  --color-fg: light-dark(#141413, #ffffff);
-  --color-fg-soft: light-dark(#34332f, #d1d1d1);
-  --color-fg-muted: light-dark(#504e48, #b3b3b3);
-  --color-fg-subtle: light-dark(#66635c, #8f8f8f);
-  --color-fg-disabled: light-dark(#a19d93, #6e6e6e);
-
-  /* Hairlines */
-  --color-line: light-dark(rgb(20 20 19 / 0.1), rgb(255 255 255 / 0.08));
-  --color-line-strong: light-dark(rgb(20 20 19 / 0.18), rgb(255 255 255 / 0.16));
-  --color-line-bold: light-dark(rgb(20 20 19 / 0.45), rgb(255 255 255 / 0.36));
-
-  /* Boundaries of form controls and state indicators – ≥ 3:1 (WCAG 1.4.11). */
-  --color-field: light-dark(#7a766d, #767676);
-
-  --color-danger: light-dark(#c4252b, #e5484d);
-  --color-success: light-dark(#2f7d3c, #46a758);
-
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  --font-display: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-
-  --tracking-caps: 0.14em;
-  --tracking-eyebrow: 0.26em;
-  --tracking-display: 0.03em;
-
-  --text-eyebrow: 0.8125rem;
-  --text-eyebrow--line-height: 1.4;
-
-  --container-page: 75rem; /* 1200px content width */
-  --container-wide: 90rem;
-
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --shadow-glow: 0 0 60px rgb(183 163 112 / 0.3);
-  --shadow-glow-strong: 0 0 110px 30px rgb(224 181 168 / 0.4);
-}
+@source "../../../../packages/ui/src/button-classes.ts";
+@source "../../../../packages/ui/src/section-classes.ts";
+@source inline("invisible scheme-dark");
 
 /* Short viewports (laptops at 768–830 px tall): used to keep the whole price
    list on one screen. */

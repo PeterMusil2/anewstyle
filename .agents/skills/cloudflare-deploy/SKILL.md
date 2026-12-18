@@ -5,6 +5,8 @@ description: Deploy and run anewstyle.cz on Cloudflare Pages – push to master,
 
 # Cloudflare Pages
 
+Web application paths are relative to the `apps/web` workspace. The Decap JSON files live in `packages/content/src/` and scripts run from the monorepo root unless stated otherwise.
+
 **Ground rules**: deploys, DNS and Cloudflare settings affect production – confirm with the user first. Never type secrets (the user enters them in the dashboard). Never change MX/SPF or other mail records of `anewstyle.cz`.
 
 ## Project

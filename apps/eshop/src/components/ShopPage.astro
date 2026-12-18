@@ -1,0 +1,89 @@
+---
+import { baseGross } from "@anew/pricing/shop";
+import { displayPrice } from "@anew/pricing/money";
+import Shop from "./Shop";
+import { translations, type Language } from "../i18n";
+import { publicShopOrigin, publicWebOrigin } from "../lib/catalogue";
+import "../styles/shop.css";
+
+const { language } = Astro.props as { language: Language };
+const text = translations[language];
+const localWorker = import.meta.env.DEV && process.env.SHOP_LOCAL_WORKER === "1";
+const legal = [
+  ["obchodni-podminky.html", text.openTerms],
+  ["ochrana-osobnich-udaju.html", text.privacy],
+  ["informace-o-vyrobcich.html", text.productInfo],
+  ["odstoupeni.html", text.withdrawal],
+] as const;
+const title = text.title + " | ANEW STYLE";
+const languages = { cs: "/", en: "/en/" };
+---
+
+<!doctype html>
+<html lang={language} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={text.intro} />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <link rel="canonical" href={new URL(languages[language], publicShopOrigin)} />
+    <link rel="alternate" hreflang="cs" href={publicShopOrigin} />
+    <link rel="alternate" hreflang="en" href={new URL(languages.en, publicShopOrigin)} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem("anewstyle:theme") === "light") document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-shop" href="#pruvodce">{text.skip}</a>
+    <p class="shop-notice">{text.demo}</p>
+    <header class="shop-header">
+      <nav class="shop-container shop-nav" aria-label="ANEW STYLE">
+        <a class="shop-brand" href={languages[language]}>ANEW <span>STYLE</span></a>
+        <div class="shop-nav-links">
+          <a href={languages.cs} hreflang="cs" lang="cs" aria-current={language === "cs" ? "page" : undefined}>Čeština</a>
+          <a href={languages.en} hreflang="en" lang="en" aria-current={language === "en" ? "page" : undefined}>English</a>
+          <a href="#kosik">{text.cart}</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="shop-container shop-hero">
+        <div class="hero-copy">
+          <h1>{text.title}</h1>
+          <p>{text.intro}</p>
+          <p class="hero-price">{text.startingAt} <strong>{displayPrice(baseGross("l", "SLIM"), language)}</strong> {text.includingVat}</p>
+          <a class="shop-cta" href="#pruvodce">{text.configure}</a>
+        </div>
+        <picture>
+          <source
+            type="image/avif"
+            srcset="/hero/panel-480.avif 480w, /hero/panel-768.avif 768w, /hero/panel-1280.avif 1280w"
+            sizes="(min-width: 76rem) 720px, (min-width: 46rem) 55vw, 92vw"
+          />
+          <img
+            class="hero-poster"
+            src={new URL("assets/anewstyle-hero-poster-v1.webp", publicShopOrigin).href}
+            alt=""
+            width="1280"
+            height="720"
+            fetchpriority="high"
+          />
+        </picture>
+      </section>
+      <div id="pruvodce" class="shop-container configurator" tabindex="-1">
+        <Shop language={language} localWorker={localWorker} client:visible={{ rootMargin: "160px" }} />
+      </div>
+    </main>
+    <footer class="shop-footer">
+      <div class="shop-container">
+        <a href={publicWebOrigin} class="shop-brand">ANEW <span>STYLE</span></a>
+        <nav aria-label={text.productInfo}>
+          {legal.map(([path, label]) => <a href={new URL(path, publicShopOrigin)}>{label}</a>)}
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

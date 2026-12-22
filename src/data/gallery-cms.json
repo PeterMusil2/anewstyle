@@ -1,6 +1,22 @@
 {
   "media": [
     {
+      "media": "/media/images/57b-280-katalog-s-piktogramami-ngaj",
+      "alt": {
+        "cs": "",
+        "en": ""
+      },
+      "bonus": true,
+      "panorama": false,
+      "hidden": false,
+      "focus": {
+        "x": 48,
+        "y": 50
+      },
+      "width": 3720,
+      "height": 5138
+    },
+    {
       "media": "/media/images/19-sumawi",
       "alt": {
         "cs": "",

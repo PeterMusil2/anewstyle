@@ -17,6 +17,22 @@
       "height": 5138
     },
     {
+      "media": "/media/images/19b-li6e8l",
+      "alt": {
+        "cs": "",
+        "en": ""
+      },
+      "bonus": true,
+      "panorama": false,
+      "hidden": false,
+      "focus": {
+        "x": 39,
+        "y": 50
+      },
+      "width": 3720,
+      "height": 5138
+    },
+    {
       "media": "https://res.cloudinary.com/lukaschylik/video/upload/AnewStyle/Gallery/videos/Video_web_1_v3ngmg",
       "alt": {
         "cs": "",
@@ -175,7 +191,7 @@
       "height": 2500
     },
     {
-      "media": "/media/images/19b-li6e8l",
+      "media": "/media/images/20-omoqra",
       "alt": {
         "cs": "",
         "en": ""
@@ -184,7 +200,7 @@
       "panorama": false,
       "hidden": false,
       "focus": {
-        "x": 39,
+        "x": 48,
         "y": 50
       },
       "width": 3720,
@@ -237,22 +253,6 @@
       "hidden": false,
       "width": 6000,
       "height": 3000
-    },
-    {
-      "media": "/media/images/20-omoqra",
-      "alt": {
-        "cs": "",
-        "en": ""
-      },
-      "bonus": true,
-      "panorama": false,
-      "hidden": false,
-      "focus": {
-        "x": 48,
-        "y": 50
-      },
-      "width": 3720,
-      "height": 5138
     },
     {
       "media": "/media/images/2100x400-2100x800-dfi4pd",
@@ -829,6 +829,22 @@
       },
       "width": 2800,
       "height": 2400
+    },
+    {
+      "media": "/media/images/57b-280-katalog-s-piktogramami-ngaj",
+      "alt": {
+        "cs": "",
+        "en": ""
+      },
+      "bonus": true,
+      "panorama": false,
+      "hidden": false,
+      "focus": {
+        "x": 48,
+        "y": 50
+      },
+      "width": 3720,
+      "height": 5138
     },
     {
       "media": "/media/images/57b-280-jgct8o",

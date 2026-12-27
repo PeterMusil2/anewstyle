@@ -18,6 +18,9 @@ test("no readable installer in the manuals build",async()=>{
 if(process.env.PILOT_FILE && process.env.PILOT_CODE_FILE){
   test("release round trip and corrupted part rejection",async()=>{
     const access=await unlock(await Bun.file(process.env.PILOT_CODE_FILE!).text());
+    expect(access.name).toBe(Bun.file(process.env.PILOT_FILE!).name!.split(/[\\/]/).pop()!);
+    expect(access.sha256.slice(0,20)).toBe(release.id);
+    expect(access.count).toBe(Math.ceil(access.size/(20*1024*1024)));
     const fromDisk=(path:string)=>Bun.file("public"+path).arrayBuffer();
     const actual=await assemble(access,fromDisk);
     expect(Buffer.compare(actual,Buffer.from(await Bun.file(process.env.PILOT_FILE!).arrayBuffer()))).toBe(0);

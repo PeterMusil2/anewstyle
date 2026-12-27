@@ -68,6 +68,9 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
   :global(html){color-scheme:dark;background:#101114}
   body{background:#101114;color:#f8f6f2;font:16px/1.35 system-ui,sans-serif;min-height:100svh}
   main{margin:auto;max-width:430px;padding:max(12px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom))}
+  main:has(#controller:not([hidden])){display:flex;flex-direction:column;height:100svh;box-sizing:border-box}
+  header,#status,nav,#leave{flex:none}
+  #controller{display:flex;flex-direction:column;flex:1;min-height:0}
   header{display:flex;align-items:center;gap:8px;margin-left:-10px}
   header small{font-weight:600;color:#edcc90;letter-spacing:.03em}
   header small span{color:#c7cbd0;font-weight:400}
@@ -83,7 +86,7 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
   #claim{background:#212226;border:1px solid #918775;border-radius:10px;padding:12px}
   button.primary{background:#e6c283;color:#131416;font-weight:600}
   svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:36px;height:36px}
-  #surface{--off:#999;--switch:#976928;width:min(78%,285px);min-width:212px;height:clamp(330px,calc(100svh - 289px),560px);margin:32px auto;border-radius:10px;color:#ffdfa7;display:flex;flex-direction:column;align-items:center;padding:3% 6% 4%;background:#27282a;border:1px solid #968767}
+  #surface{--off:#999;--switch:#976928;width:min(78%,285px);min-width:212px;flex:1;min-height:270px;max-height:560px;margin:clamp(12px,calc(10svh - 40px),32px) auto;border-radius:10px;color:#ffdfa7;display:flex;flex-direction:column;align-items:center;padding:3% 6% 4%;background:#27282a;border:1px solid #968767}
   #surface{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
   #surface.day{color:#48361d;--off:#aba598;--switch:#755128}
   .power-row{flex:0 0 20%;min-height:56px;display:grid;place-items:center}
@@ -111,6 +114,18 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
   nav button:nth-child(n+4){grid-column:span 3;color:#edcc90}
   nav button[aria-pressed=true]{background:#352e23;border-color:#967440;color:#efc884}
   #leave{font-size:14px;min-height:44px}
-  main.demo #surface{height:clamp(330px,calc(100svh - 345px),510px)}
+  @media(max-height:600px){
+    main{padding-block:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+    header img{width:44px;height:44px}
+    header a{padding-block:10px}
+    #status{margin-block:2px}
+    #surface{margin-block:10px;padding-block:6px}
+    #leave{margin-top:6px}
+  }
+  @media(max-height:535px){
+    #surface{min-height:244px;margin-block:6px}
+    nav button{min-height:44px}
+    nav{gap:4px}
+  }
   #controller[aria-busy=true]{cursor:wait}
 </style>

@@ -17,6 +17,13 @@ const demo=tag==="demo";
 main.classList.toggle("demo",demo);
 let state:Light={power:true,front:true,rear:true,face:92,mix:85,temp:12,white:100};
 let busy=false;
+// Keep the panel itself in hit testing while Tuya confirms a command.
+// Otherwise the next swipe lands on the scrollable page behind it.
+function lockControls(locked:boolean){
+  gate.inert=locked;
+  for(const el of control.querySelectorAll<HTMLElement>("#surface > *, nav, #leave"))el.inert=locked;
+  control.setAttribute("aria-busy",String(locked));
+}
 function render(){
   const s=state;
   const front=s.power&&s.front,rear=s.power&&s.rear;
@@ -53,8 +60,7 @@ function matches(a:Light,b:Light){
 async function sync(action="read"){
   if(busy)return;
   busy=true;
-  control.inert=gate.inert=true;
-  control.setAttribute("aria-busy","true");
+  lockControls(true);
   try{
     let key="demo";
     if(!demo){
@@ -83,8 +89,8 @@ async function sync(action="read"){
     message(key);
   }finally{
     pin.value="";
-    busy=false;control.inert=gate.inert=false;
-    control.setAttribute("aria-busy","false");
+    busy=false;
+    lockControls(false);
   }
 }
 form.onsubmit=e=>{e.preventDefault();void sync("claim")};

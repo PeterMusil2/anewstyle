@@ -6,4 +6,6 @@ test("the power icon has its own touch target inside a non-interactive row",asyn
   expect(view).toMatch(/#power\s*\{[^}]*width:\s*56px;[^}]*height:\s*56px;/);
   const ui=await Bun.file("src/lib/panel-ui.ts").text();
   expect(ui).not.toMatch(/surface\.(onclick|addEventListener)/);
+  expect(view).toMatch(/#surface\s*\{[^}]*touch-action:\s*pinch-zoom/);
+  expect(ui).not.toMatch(/control\.inert\s*=/);
 });

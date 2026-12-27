@@ -1,0 +1,55 @@
+import {hash,operate,valid,type Connection,type Light} from "../../src/lib/panel-cloud";
+interface Db {
+  prepare(sql:string):{bind(...p:unknown[]):{first():Promise<unknown>;run():Promise<{meta:{changes:number}}>}}
+}
+interface Env{ PANEL_OWNER?:Db; PANEL_TUYA?:string }
+type Config=Connection&{tag:string;claimHash:string};
+function reply(status:number,data:unknown,cookie?:string){
+  return Response.json(data,{status,headers:{
+    "Cache-Control":"private, no-store","X-Robots-Tag":"noindex","X-Content-Type-Options":"nosniff",
+    ...(cookie?{"Set-Cookie":"__Host-panel="+cookie+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000"}:{})
+  }});
+}
+export async function onRequest({request,env}:{request:Request;env:Env}){
+  if(request.method!=="POST")return reply(405,{error:"method"});
+  const url=new URL(request.url);
+  if(request.headers.get("Origin")!==url.origin||request.headers.get("Content-Type")!=="application/json")return reply(403,{error:"origin"});
+  if(Number(request.headers.get("Content-Length"))>1024)return reply(413,{error:"invalid"});
+  const input=await request.json().catch(()=>null) as {tag:string;action:string;code?:string;state?:Light}|null;
+  if(!input||!["read","claim","set"].includes(input.action)||!/^AS[A-Z0-9]{6,24}$/.test(input.tag))return reply(400,{error:"invalid"});
+  const db=env.PANEL_OWNER;
+  if(!db||!env.PANEL_TUYA)return reply(503,{error:"config"});
+  try{
+    const c=JSON.parse(env.PANEL_TUYA) as Config;
+    if(input.tag!==c.tag)return reply(404,{error:"tag"});
+    const owner=await hash(c.tag+":"+c.device+":"+c.claimHash);
+    const now=Date.now();
+    if(input.action==="claim"){
+      const code=String(input.code||"").replace(/[ -]/g,"").toUpperCase();
+      if(!/^[A-F0-9]{32}$/.test(code)||await hash(code)!==c.claimHash)return reply(403,{error:"denied"});
+      const state=await operate(c);
+      const session=crypto.randomUUID().replace(/-/g,"");
+      const r=await db.prepare("INSERT OR IGNORE INTO panel_sessions(owner,session,expires,busy) VALUES (?,?,?,0)")
+        .bind(owner,await hash(session),now+2592000000).run();
+      if(!r.meta.changes)return reply(409,{error:"claimed"});
+      return reply(200,{state},session);
+    }
+    const token=request.headers.get("Cookie")?.match(/(?:^|; *)__Host-panel=([a-f0-9]{32})(?:;|$)/)?.[1];
+    if(!token||!await db.prepare("SELECT 1 FROM panel_sessions WHERE owner=? AND session=? AND expires>?")
+      .bind(owner,await hash(token),now).first())return reply(401,{error:"login"});
+    if(input.action==="read")return reply(200,{state:await operate(c)});
+    if(!input.state||!valid(input.state))return reply(400,{error:"invalid"});
+    const until=now+45000;
+    const locked=await db.prepare("UPDATE panel_sessions SET busy=? WHERE owner=? AND busy<=?").bind(until,owner,now).run();
+    if(!locked.meta.changes)return reply(409,{error:"busy"});
+    try{
+      await operate(c,input.state);
+      return reply(200,{sent:true});
+    }finally{
+      await db.prepare("UPDATE panel_sessions SET busy=0 WHERE owner=? AND busy=?").bind(owner,until).run();
+    }
+  }catch(e){
+    const reason=e instanceof Error?e.message:"cloud";
+    return reply(502,{error:["offline","schema","config"].includes(reason)?reason:"cloud"});
+  }
+}

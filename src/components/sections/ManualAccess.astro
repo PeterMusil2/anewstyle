@@ -20,7 +20,10 @@ const t = useTranslations(lang);
   <div data-result hidden>
     <h3 class="mt-2 text-xl font-bold" tabindex="-1"></h3>
     <p class="mt-2 mb-4 max-w-prose text-fg-muted">{t("access.update")}</p>
-    <Button data-get>{t("access.download")}</Button>
+    <div class="flex flex-wrap gap-3">
+      <Button data-get>{t("access.download")}</Button>
+      <a data-control class="inline-flex min-h-13 items-center border border-gold px-5 text-sm font-bold text-gold hover:underline">AnewStyle Web Control</a>
+    </div>
   </div>
 </details>
 <script>
@@ -33,6 +36,7 @@ const t = useTranslations(lang);
   const result=root.querySelector<HTMLElement>("[data-result]")!;
   const title=result.querySelector("h3")!;
   const button=result.querySelector("button")!;
+  const web=result.querySelector<HTMLAnchorElement>("[data-control]")!;
   let current:Access|undefined;
   let generation=0;
   let timer=0;
@@ -40,6 +44,7 @@ const t = useTranslations(lang);
     generation++;
     clearTimeout(timer);
     current=undefined;
+    web.removeAttribute("href");
     input.value="";
     input.removeAttribute("aria-invalid");
     form.hidden=false;
@@ -67,9 +72,11 @@ const t = useTranslations(lang);
         input.focus();
         return;
       }
-      const access=await unlock((await r.json()).key);
+      const reply=await r.json();
+      const access=await unlock(reply.key);
       if(id!==generation)return;
       current=access;
+      if(/^AS[A-Z0-9]{6,24}$/.test(reply.panel))web.href=(document.documentElement.lang==="en"?"/en/p/#":"/p/#")+reply.panel;
       status.textContent="";
       form.hidden=true;
       result.hidden=false;

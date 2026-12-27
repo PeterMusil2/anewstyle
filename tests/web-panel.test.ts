@@ -1,0 +1,73 @@
+import {test,expect} from "bun:test";
+import {plan,readPanel,operate,valid,type Light} from "../src/lib/panel-cloud";
+import {onRequest} from "../functions/api/panel";
+const s:Light={power:true,front:true,rear:true,face:92,mix:85,temp:12,white:100};
+const values=[true,"colour",1000,120,"00f000960398"];
+const props=values.map((value,i)=>({dp_id:20+i,code:"dp_"+(20+i),value}));
+test("E3-WR conversion uses Android DP values and fast sequence",()=>{
+  expect(readPanel(props)).toEqual(s);
+  expect(plan(s,s)).toEqual([{20:true,21:"colour",24:"00f000960398"}]);
+  expect(plan({...s,temp:90},s)).toEqual([{20:true,21:"white",22:1000,23:900},{20:true,21:"colour",24:"00f000960398"}]);
+  expect(plan({...s,power:false},s)).toEqual([{20:false}]);
+  expect(plan({...s,rear:false},s)[0]["24"]).toBe("00f003e80398");
+  expect(plan({...s,front:false},s)).toEqual([{20:true,21:"white",22:1000,23:120}]);
+  expect(valid({...s,mix:0})).toBe(false);
+  expect(()=>readPanel(props.slice(0,4))).toThrow();
+});
+test("no command on read, property code mapping and no command when offline",async()=>{
+  let online=true;
+  const posts:any[]=[];
+  const fetcher=async (path:string,opts:RequestInit)=>{
+    if(opts.body)posts.push(JSON.parse(JSON.parse(String(opts.body)).properties));
+    return Response.json({success:true,result:path.includes("/token?")?{access_token:"test-only",expire_time:3600}:path.endsWith("properties")?{properties:props}:{is_online:online}});
+  };
+  const c={region:"eu" as const,client:"test",secret:"unit-test",device:"panel123"};
+  expect(await operate(c,undefined,fetcher as any)).toEqual(s);
+  expect(posts).toHaveLength(0);
+  await operate(c,{...s,temp:50},fetcher as any);
+  expect(posts).toEqual([{dp_20:true,dp_21:"white",dp_22:1000,dp_23:500},{dp_20:true,dp_21:"colour",dp_24:"00f000960398"}]);
+  online=false;
+  await expect(operate(c,s,fetcher as any)).rejects.toThrow("offline");
+  expect(posts).toHaveLength(2);
+});
+test("no commands without authorization or without Cloud configuration",async()=>{
+  const send=(origin:string,env:any)=>onRequest({env,request:new Request("https://anewstyle.cz/api/panel",{method:"POST",
+    headers:{origin,"Content-Type":"application/json"},body:JSON.stringify({tag:"AS8K72F9",action:"set",state:s})})});
+  expect((await send("https://other.invalid",{})).status).toBe(403);
+  expect((await send("https://anewstyle.cz",{})).status).toBe(503);
+  expect((await send("https://anewstyle.cz",{PANEL_OWNER:{},PANEL_TUYA:JSON.stringify({tag:"AS8K72F9"})})).status).toBe(401);
+});
+
+import { Database } from "bun:sqlite";
+import { hash } from "../src/lib/panel-cloud";
+test("owner claim is atomic, scoped to tag and expires",async()=>{
+  const db=new Database(":memory:");
+  db.exec(await Bun.file("scripts/panel-schema.sql").text());
+  const code=crypto.randomUUID().replaceAll("-","").toUpperCase();
+  const tag="AS8K72F9";
+  const env={PANEL_TUYA:JSON.stringify({tag,claimHash:await hash(code),region:"eu",device:"pilot123",client:"fake",secret:"mock"}),
+    PANEL_OWNER:{prepare:(sql:string)=>({bind:(...args:any[])=>({first:async()=>db.prepare(sql).get(...args),run:async()=>({meta:db.prepare(sql).run(...args)})})})}};
+  const original=globalThis.fetch;
+  let writes=0;
+  globalThis.fetch=(async (url:string,opts:RequestInit)=>{
+    if(opts.body)writes++;
+    return Response.json({success:true,result:url.includes("/token?")?{access_token:"test-only",expire_time:3600}:url.endsWith("properties")?{properties:props}:{is_online:true}});
+  }) as any;
+  const call=(action:string,cookie="",panel=tag,claim=code)=>onRequest({env,request:new Request("https://anewstyle.cz/api/panel",{method:"POST",
+    headers:{origin:"https://anewstyle.cz","Content-Type":"application/json",cookie},body:JSON.stringify({action,code:claim,tag:panel,state:s})})});
+  try{
+    expect((await call("claim","",tag,"0000")).status).toBe(403);
+    const ok=await call("claim");
+    expect(ok.status).toBe(200);
+    const cookie=ok.headers.get("set-cookie")!.split(";")[0];
+    expect((await call("claim")).status).toBe(409);
+    expect((await call("read",cookie)).status).toBe(200);
+    expect((await call("read",cookie,"AS000000")).status).toBe(404);
+    expect(writes).toBe(0);
+    expect((await call("set",cookie)).status).toBe(200);
+    expect(writes).toBe(1);
+    db.exec("UPDATE panel_sessions SET expires=0");
+    expect((await call("set",cookie)).status).toBe(401);
+    expect(writes).toBe(1);
+  }finally{globalThis.fetch=original;db.close()}
+});

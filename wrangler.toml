@@ -6,3 +6,8 @@
 name = "anewstyle"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-08-03"
+
+[[d1_databases]]
+binding = "PANEL_OWNER"
+database_name = "anewstyle-pilot-owner"
+database_id = "b4eff803-9e11-4672-94a3-e5a2b952f093"

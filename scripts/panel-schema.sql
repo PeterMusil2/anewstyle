@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS panel_sessions (
+  owner TEXT PRIMARY KEY, session TEXT NOT NULL, expires INTEGER NOT NULL, busy INTEGER NOT NULL
+);

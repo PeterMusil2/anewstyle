@@ -37,6 +37,6 @@ export async function onRequest({request,env}:Context) {
       await cache.put(ref,new Response(String(count+1),{headers:{"Cache-Control":"public, max-age=900"}}));
       return reply(403);
     }
-    return reply(200,{key:secret});
+    return reply(200,{key:secret,panel:"AS8K72F9"});
   }catch{return reply(503);}
 }

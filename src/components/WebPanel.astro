@@ -37,6 +37,13 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
   </header>
   <dialog id="access-panel" aria-labelledby="access-title">
     <h2 id="access-title">{t.manage}</h2>
+    <h3>{t.visits}</h3>
+    <p>{t.compare}</p>
+    <p id="no-requests">{t.noRequests}</p>
+    <div id="visits"></div>
+    <p id="visit-note" role="status"></p>
+    <button id="stop-visits">{t.stopVisits}</button>
+    <h3>{t.permanent}</h3>
     <p>{t.how}</p>
     <output id="temporary" aria-live="polite"></output>
     <p id="feedback" role="status"></p>
@@ -45,7 +52,13 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
     <button id="close">{t.close}</button>
   </dialog>
   <p id="status" role="status">{t.loading}</p>
+  <p id="visit-time" role="timer" hidden></p>
   <section id="gate">
+    <button id="visit-request" hidden>{t.ask}</button>
+    <div id="visit-pending" hidden>
+      <strong id="reference"></strong>
+      <p>{t.show}</p>
+    </div>
     <form hidden>
       <label for="claim">{t.code}</label>
       <input id="claim" autocomplete="off" type="password" maxlength="48" required />
@@ -96,6 +109,10 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
   #manage:not([hidden])+a{margin-left:0}
   dialog{position:fixed;inset:0;margin:auto;padding:22px;width:min(90vw,360px);max-height:90svh;overflow:auto;background:#18191c;color:#faf8f3;border:1px solid #736143;border-radius:16px}
   dialog::backdrop{background:rgba(0,0,0,.7)}
+  #visit-pending{text-align:center}
+  #reference{display:block;color:#ffdfa7;letter-spacing:3px;font-size:30px;margin-bottom:12px}
+  #visit-request{color:#ffdfa7;border:1px solid #98763e;margin:0 0 22px}
+  dialog h3{margin-top:18px;border-top:1px solid #49433a;padding-top:12px;color:#ffdfa7}
   dialog h2{font-size:20px;font-weight:600}
   dialog p{margin-block:12px;font-size:15px}
   dialog button{width:100%;margin-top:8px}
@@ -105,6 +122,7 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
   header small span{color:#c7cbd0;font-weight:400}
   h1{font-size:clamp(20px,5vw,25px);font-weight:600;letter-spacing:-.03em}
   a{margin-left:auto;padding:14px 10px;color:#edcc90}
+  #visit-time{flex:none;text-align:center;color:#edcc90;font-size:14px;font-variant-numeric:tabular-nums}
   #status{min-height:24px;color:#dfc89f;font-size:14px;text-align:center;margin:6px auto}
   button,input{-webkit-appearance:none;appearance:none;font:inherit;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent}
   button{display:grid;place-items:center;min-height:48px;min-width:44px;background:#232428;color:#efd093;border-radius:14px;cursor:pointer;touch-action:manipulation}

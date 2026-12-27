@@ -45,6 +45,7 @@ test("owner claim is atomic, scoped to tag and expires",async()=>{
   const db=new Database(":memory:");
   db.exec(await Bun.file("scripts/panel-schema.sql").text());
   db.exec(await Bun.file("scripts/panel-browsers.sql").text());
+  db.exec(await Bun.file("scripts/panel-visits.sql").text());
   const code=crypto.randomUUID().replaceAll("-","").toUpperCase();
   const tag="AS8K72F9";
   const env={PANEL_TUYA:JSON.stringify({tag,claimHash:await hash(code),region:"eu",device:"pilot123",client:"fake",secret:"mock"}),
@@ -86,6 +87,44 @@ test("owner claim is atomic, scoped to tag and expires",async()=>{
     expect((await call("read",second)).status).toBe(200);
     expect((await call("invite",second)).status).toBe(403);
     expect((await call("revoke",second)).status).toBe(403);
+    const visit=(action:string,cookie="",ticket?:string)=>onRequest({env,request:new Request("https://anewstyle.cz/api/panel",{method:"POST",
+      headers:{origin:"https://anewstyle.cz","Content-Type":"application/json",cookie},body:JSON.stringify({action,tag,ticket,state:s})})});
+    const requestGuest=async()=>{
+      const response=await visit("ask");
+      expect(response.status).toBe(200);
+      const ref=(await response.json() as {reference:string}).reference;
+      const guest=response.headers.get("set-cookie")!.split(";")[0];
+      const list=await (await visit("visits",cookie)).json() as {tickets:string[]};
+      const ticket=list.tickets.find(t=>t.slice(0,6).toUpperCase()===ref)!;
+      expect(ticket).toHaveLength(32);
+      return {guest,ticket};
+    };
+    const g1=await requestGuest(),g2=await requestGuest();
+    expect((await visit("read",g1.guest)).status).toBe(401);
+    expect((await visit("approve",second,g1.ticket)).status).toBe(403);
+    expect((await visit("approve",g1.guest,g1.ticket)).status).toBe(403);
+    expect((await visit("approve",cookie,g1.ticket)).status).toBe(200);
+    expect((await visit("approve",cookie,g1.ticket)).status).toBe(409);
+    expect((await visit("read",g2.guest)).status).toBe(401);
+    const granted=await (await visit("read",g1.guest)).json() as {remainingMs:number;primary:boolean};
+    expect(granted.primary).toBe(false);
+    expect(granted.remainingMs).toBeGreaterThan(1790000);
+    expect(granted.remainingMs).toBeLessThanOrEqual(1800000);
+    expect((await visit("invite",g1.guest)).status).toBe(403);
+    expect((await visit("set",g1.guest)).status).toBe(200);
+    expect(writes).toBe(1);
+    db.exec("UPDATE panel_visits SET expires=0");
+    for(const action of ["read","set","visitStatus"])expect((await visit(action,g1.guest)).status).toBe(401);
+    expect((await visit("read")).status).toBe(401);
+    expect((await visit("approve",cookie,g2.ticket)).status).toBe(409);
+    const again=await requestGuest();
+    expect((await visit("read",again.guest)).status).toBe(401);
+    expect((await visit("approve",cookie,again.ticket)).status).toBe(200);
+    expect((await visit("stopVisits",cookie)).status).toBe(200);
+    expect((await visit("set",again.guest)).status).toBe(401);
+    expect((await visit("read",second)).status).toBe(200);
+    expect(writes).toBe(1);
+    writes=0;
     expect((await call("revoke",cookie)).status).toBe(200);
     expect((await call("read",second)).status).toBe(401);
     expect(writes).toBe(0);

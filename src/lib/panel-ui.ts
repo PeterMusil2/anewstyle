@@ -47,9 +47,9 @@ function render(){
   for(const k of ["front","rear","both"])$('[data-action="'+k+'"]').setAttribute("aria-pressed",String(k==="front"?front&&!rear:k==="rear"?rear&&!front:front&&rear));
 }
 function message(key:string){status.textContent=labels[key]||labels.cloud}
-async function api(action:string){
+async function api(action:string,ticket?:string){
   const res=await fetch("/api/panel",{method:"POST",headers:{"Content-Type":"application/json"},redirect:"error",cache:"no-store",
-    body:JSON.stringify({tag,action,code:action==="claim"?pin.value:undefined,state:action==="set"?state:undefined}),signal:AbortSignal.timeout(48000)});
+    body:JSON.stringify({tag,action,ticket,code:action==="claim"?pin.value:undefined,state:action==="set"?state:undefined}),signal:AbortSignal.timeout(48000)});
   const body=await res.json();
   if(!res.ok)throw Error(body.error);
   return body;
@@ -64,7 +64,7 @@ function clearCode(){
   out.textContent=feedback.textContent="";
 }
 dialog.onclose=clearCode;
-manage.onclick=()=>{clearCode();dialog.showModal()};
+manage.onclick=()=>{clearCode();dialog.showModal();void visitors()};
 $("#close").onclick=()=>dialog.close();
 window.addEventListener("pagehide",()=>{if(dialog.open)dialog.close();clearCode()});
 async function access(action:"invite"|"revoke"){
@@ -85,9 +85,103 @@ async function access(action:"invite"|"revoke"){
 }
 issue.onclick=()=>access("invite");
 revoke.onclick=()=>access("revoke");
+const ask=$<HTMLButtonElement>("#visit-request");
+const pending=$("#visit-pending"),list=$("#visits"),note=$("#visit-note");
+let polling=0,refreshVisits=0;
+let waiting=false;
+async function waitForOwner(first=false){
+  if(waiting||busy)return;
+  waiting=true;
+  ask.disabled=true;
+  clearTimeout(polling);
+  try{
+    const r=await api(first?"ask":"visitStatus");
+    if(r.approved){
+      pending.hidden=true;
+      ask.hidden=true;
+      await sync();
+      return;
+    }
+    form.hidden=ask.hidden=$("#retry").hidden=$("#preview").hidden=true;
+    pending.hidden=false;
+    $("#reference").textContent=r.reference;
+    message("waiting");
+    polling=window.setTimeout(()=>void waitForOwner(),3000);
+  }catch(e){
+    pending.hidden=true;
+    form.hidden=ask.hidden=false;
+    $("#retry").hidden=false;
+    message(e instanceof Error&&e.message==="visitEnded"?"visitGone":e instanceof Error&&e.message==="visitLimit"?"visitLimit":"cloud");
+  }finally{ask.disabled=false;waiting=false}
+}
+ask.onclick=()=>void waitForOwner(true);
+let visitBusy=false;
+async function visitors(action="visits",ticket?:string){
+  if(visitBusy||!dialog.open||manage.hidden)return;
+  visitBusy=true;
+  clearTimeout(refreshVisits);
+  try{
+    if(action!=="visits"){
+      await api(action,ticket);
+      note.textContent=labels[action==="approve"?"accepted":"stopped"];
+    }
+    const {tickets}=await api("visits");
+    if(!dialog.open)return;
+    const ids:string[]=tickets;
+    if(list.dataset.ids!==ids.join(",")){
+      list.replaceChildren();
+      list.dataset.ids=ids.join(",");
+      for(const id of ids){
+        const b=document.createElement("button");
+        b.className="primary";
+        b.textContent=labels.allow+" · "+id.slice(0,6).toUpperCase();
+        b.onclick=()=>void visitors("approve",id);
+        list.append(b);
+      }
+    }
+    $("#no-requests").hidden=ids.length>0;
+  }catch(e){
+    note.textContent=e instanceof Error&&e.message==="visitGone"?labels.visitGone:labels.cloud;
+  }finally{
+    visitBusy=false;
+    if(dialog.open)refreshVisits=window.setTimeout(()=>void visitors(),4000);
+  }
+}
+$("#stop-visits").onclick=()=>{if(confirm(labels.confirmStop))void visitors("stopVisits")};
+dialog.addEventListener("close",()=>{clearTimeout(refreshVisits);list.replaceChildren();delete list.dataset.ids;note.textContent=""});
+window.addEventListener("pageshow",e=>{if(e.persisted&&!pending.hidden)void waitForOwner()});
+
+let guestUntil=0;
+let guestClock=0;
+function endVisit(){
+  clearInterval(guestClock);
+  $("#visit-time").hidden=true;
+  guestUntil=0;
+  manage.hidden=control.hidden=true;
+  gate.hidden=form.hidden=false;
+  $("#preview").hidden=false;
+  ask.hidden=false;message("visitEnded");
+}
+function remaining(){
+  if(!guestUntil)return;
+  const seconds=Math.ceil((guestUntil-Date.now())/1000);
+  if(seconds<=0){endVisit();return}
+  if(!busy&&!control.hidden)$("#visit-time").textContent=labels.visitor+" · "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+}
+function trackVisit(ms:number){
+  clearInterval(guestClock);
+  guestUntil=ms>0?Date.now()+ms:0;
+  $("#visit-time").hidden=!guestUntil;
+  if(guestUntil)guestClock=window.setInterval(remaining,1000);
+}
+window.addEventListener("pageshow",e=>{if(e.persisted&&guestUntil){control.hidden=true;void sync()}});
+document.addEventListener("visibilitychange",()=>{
+  if(guestUntil&&!document.hidden)remaining();
+});
+
 async function request(action:string){
   const body=await api(action);
-  if(action!=="set")manage.hidden=body.primary!==true;
+  if(action!=="set"){manage.hidden=body.primary!==true;trackVisit(Number(body.remainingMs)||0)}
   return body.state as Light;
 }
 function matches(a:Light,b:Light){
@@ -95,7 +189,7 @@ function matches(a:Light,b:Light){
     (!a.rear||a.temp===b.temp&&(a.front?a.mix===b.mix:a.white===b.white)));
 }
 async function sync(action="read"){
-  if(busy)return;
+  if(busy||ask.disabled&&action==="claim")return;
   busy=true;
   lockControls(true);
   try{
@@ -115,19 +209,20 @@ async function sync(action="read"){
       }
     }
     message(key);
-    control.hidden=false;gate.hidden=true;
+    ask.hidden=pending.hidden=true;control.hidden=false;gate.hidden=true;
     $("#leave").hidden=iphone||!demo;
     render();
   }catch(e){
     const key=e instanceof Error?e.message:"cloud";
-    manage.hidden=true;control.hidden=true;gate.hidden=false;
-    form.hidden=!(["login","denied","claimed"].includes(key)||(action==="claim"&&key!=="claimed"));
+    trackVisit(0);manage.hidden=true;control.hidden=true;gate.hidden=false;
+    form.hidden=!(["login","denied","claimed","visitEnded"].includes(key)||(action==="claim"&&key!=="claimed"));
+    ask.hidden=form.hidden;
     $("#retry").hidden=false;$("#preview").hidden=false;
     message(key);
   }finally{
     pin.value="";
     busy=false;
-    lockControls(false);
+    lockControls(false);remaining();
   }
 }
 form.onsubmit=e=>{e.preventDefault();void sync("claim")};

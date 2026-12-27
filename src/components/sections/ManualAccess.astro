@@ -24,6 +24,15 @@ const t = useTranslations(lang);
       <Button data-get>{t("access.download")}</Button>
       <a data-control class="inline-flex min-h-13 items-center border border-gold px-5 text-sm font-bold text-gold hover:underline">AnewStyle Web Control</a>
     </div>
+    <section class="mt-6 border-t border-line pt-5" data-iphone>
+      <div class="flex items-center gap-3">
+        <img src="/as-touch.png" width="56" height="56" alt="" class="rounded-xl" loading="lazy" />
+        <h3 class="text-xl font-bold">{t("access.iosTitle")}</h3>
+      </div>
+      <p class="mt-3 mb-4 max-w-prose text-fg-muted">{t("access.iosPreview")}</p>
+      <a class="inline-flex min-h-13 items-center border border-gold px-5 text-sm font-bold text-gold hover:underline">{t("access.iosOpen")}</a>
+      <p class="mt-3 max-w-prose text-sm text-fg">{t("access.iosInstall")}</p>
+    </section>
   </div>
 </details>
 <script>
@@ -37,6 +46,8 @@ const t = useTranslations(lang);
   const title=result.querySelector("h3")!;
   const button=result.querySelector("button")!;
   const web=result.querySelector<HTMLAnchorElement>("[data-control]")!;
+  const iphone=result.querySelector<HTMLAnchorElement>("[data-iphone] a")!;
+  if(location.hash==="#access")root.open=true;
   let current:Access|undefined;
   let generation=0;
   let timer=0;
@@ -44,6 +55,7 @@ const t = useTranslations(lang);
     generation++;
     clearTimeout(timer);
     current=undefined;
+    iphone.removeAttribute("href");
     web.removeAttribute("href");
     input.value="";
     input.removeAttribute("aria-invalid");
@@ -76,6 +88,7 @@ const t = useTranslations(lang);
       const access=await unlock(reply.key);
       if(id!==generation)return;
       current=access;
+      iphone.href=(document.documentElement.lang==="en"?"/en/p/":"/p/")+"?iphone=preview";
       if(/^AS[A-Z0-9]{6,24}$/.test(reply.panel))web.href=(document.documentElement.lang==="en"?"/en/p/#":"/p/#")+reply.panel;
       status.textContent="";
       form.hidden=true;

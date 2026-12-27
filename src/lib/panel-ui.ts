@@ -3,8 +3,16 @@ const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.querySelector<T>
 const main=$("main"), labels=JSON.parse(main.dataset.labels!);
 const status=$("#status"),gate=$("#gate"),form=$("form"),control=$("#controller"),surface=$("#surface");
 const pin=$<HTMLInputElement>("#claim");
-const tag=location.hash.slice(1);
-$<HTMLAnchorElement>("#language").hash=tag;
+const iphone=new URLSearchParams(location.search).get("iphone")==="preview";
+if(iphone){
+  const manifest=document.createElement("link");
+  manifest.rel="manifest";
+  manifest.href="/as-"+document.documentElement.lang+".webmanifest";
+  document.head.append(manifest);
+  $<HTMLAnchorElement>("#language").search="?iphone=preview";
+}
+const tag=iphone?"demo":location.hash.slice(1);
+$<HTMLAnchorElement>("#language").hash=iphone?"":tag;
 const demo=tag==="demo";
 main.classList.toggle("demo",demo);
 let state:Light={power:true,front:true,rear:true,face:92,mix:85,temp:12,white:100};
@@ -65,7 +73,7 @@ async function sync(action="read"){
     }
     message(key);
     control.hidden=false;gate.hidden=true;
-    $("#leave").hidden=!demo;
+    $("#leave").hidden=iphone||!demo;
     render();
   }catch(e){
     const key=e instanceof Error?e.message:"cloud";

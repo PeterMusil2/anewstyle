@@ -44,6 +44,7 @@ import { hash } from "../src/lib/panel-cloud";
 test("owner claim is atomic, scoped to tag and expires",async()=>{
   const db=new Database(":memory:");
   db.exec(await Bun.file("scripts/panel-schema.sql").text());
+  db.exec(await Bun.file("scripts/panel-browsers.sql").text());
   const code=crypto.randomUUID().replaceAll("-","").toUpperCase();
   const tag="AS8K72F9";
   const env={PANEL_TUYA:JSON.stringify({tag,claimHash:await hash(code),region:"eu",device:"pilot123",client:"fake",secret:"mock"}),
@@ -69,6 +70,24 @@ test("owner claim is atomic, scoped to tag and expires",async()=>{
     expect((await call("check")).status).toBe(409);
     expect((await call("read",cookie)).status).toBe(200);
     expect((await call("read",cookie,"AS000000")).status).toBe(404);
+    expect((await call("invite")).status).toBe(403);
+    const invite=async()=>((await (await call("invite",cookie)).json()) as {code:string}).code;
+    const redeem=(key:string)=>call("claim","",tag,key);
+    const expired=await invite();
+    db.exec("UPDATE panel_browsers SET expires=0");
+    expect((await redeem(expired)).status).toBe(403);
+    const replaced=await invite();
+    const key=await invite();
+    expect((await redeem(replaced)).status).toBe(403);
+    expect((await call("claim",cookie,tag,key)).status).toBe(409);
+    const pair=await Promise.all([redeem(key),redeem(key)]);
+    expect(pair.map(r=>r.status).sort()).toEqual([200,403]);
+    const second=pair.find(r=>r.ok)!.headers.get("set-cookie")!.split(";")[0];
+    expect((await call("read",second)).status).toBe(200);
+    expect((await call("invite",second)).status).toBe(403);
+    expect((await call("revoke",second)).status).toBe(403);
+    expect((await call("revoke",cookie)).status).toBe(200);
+    expect((await call("read",second)).status).toBe(401);
     expect(writes).toBe(0);
     expect((await call("set",cookie)).status).toBe(200);
     expect(writes).toBe(1);

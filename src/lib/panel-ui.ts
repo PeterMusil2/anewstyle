@@ -41,16 +41,53 @@ function render(){
     const range=$<HTMLInputElement>("#"+id);
     range.value=String(n);
     range.disabled=!enabled;
-    range.style.setProperty("--pct",n+"%");
+    const min=Number(range.min);
+    range.parentElement!.style.setProperty("--pct",((n-min)*100/(100-min))+"%");
   }
   for(const k of ["front","rear","both"])$('[data-action="'+k+'"]').setAttribute("aria-pressed",String(k==="front"?front&&!rear:k==="rear"?rear&&!front:front&&rear));
 }
 function message(key:string){status.textContent=labels[key]||labels.cloud}
-async function request(action:string){
+async function api(action:string){
   const res=await fetch("/api/panel",{method:"POST",headers:{"Content-Type":"application/json"},redirect:"error",cache:"no-store",
     body:JSON.stringify({tag,action,code:action==="claim"?pin.value:undefined,state:action==="set"?state:undefined}),signal:AbortSignal.timeout(48000)});
   const body=await res.json();
   if(!res.ok)throw Error(body.error);
+  return body;
+}
+const manage=$<HTMLButtonElement>("#manage");
+const dialog=$<HTMLDialogElement>("#access-panel");
+const out=$("#temporary"),feedback=$("#feedback");
+const issue=$<HTMLButtonElement>("#issue"),revoke=$<HTMLButtonElement>("#revoke");
+let expiry=0;
+function clearCode(){
+  clearTimeout(expiry);
+  out.textContent=feedback.textContent="";
+}
+dialog.onclose=clearCode;
+manage.onclick=()=>{clearCode();dialog.showModal()};
+$("#close").onclick=()=>dialog.close();
+window.addEventListener("pagehide",()=>{if(dialog.open)dialog.close();clearCode()});
+async function access(action:"invite"|"revoke"){
+  if(issue.disabled||busy)return;
+  if(action==="revoke"&&!confirm(labels.confirmRevoke))return;
+  clearCode();
+  issue.disabled=revoke.disabled=true;
+  try{
+    const body=await api(action);
+    if(!dialog.open)return;
+    if(action==="invite"){
+      out.textContent=body.code.match(/.{4}/g).join(" ");
+      feedback.textContent=labels.validFor;
+      expiry=window.setTimeout(()=>{clearCode();feedback.textContent=labels.expired},300000);
+    }else feedback.textContent=labels.revoked;
+  }catch{feedback.textContent=labels.cloud}
+  finally{issue.disabled=revoke.disabled=false}
+}
+issue.onclick=()=>access("invite");
+revoke.onclick=()=>access("revoke");
+async function request(action:string){
+  const body=await api(action);
+  if(action!=="set")manage.hidden=body.primary!==true;
   return body.state as Light;
 }
 function matches(a:Light,b:Light){
@@ -83,8 +120,8 @@ async function sync(action="read"){
     render();
   }catch(e){
     const key=e instanceof Error?e.message:"cloud";
-    control.hidden=true;gate.hidden=false;
-    form.hidden=!(["login","denied"].includes(key)||(action==="claim"&&key!=="claimed"));
+    manage.hidden=true;control.hidden=true;gate.hidden=false;
+    form.hidden=!(["login","denied","claimed"].includes(key)||(action==="claim"&&key!=="claimed"));
     $("#retry").hidden=false;$("#preview").hidden=false;
     message(key);
   }finally{
@@ -98,7 +135,15 @@ $("#retry").onclick=()=>sync();
 $("#preview").onclick=()=>{sessionStorage.setItem("pilotBack",tag);location.hash="demo"};
 $("#leave").onclick=()=>{location.hash=sessionStorage.getItem("pilotBack")||""};
 window.addEventListener("hashchange",()=>location.reload());
-$("#power").onclick=()=>{state.power=!state.power;void sync("set")};
+// WebKit can retarget a nearby tap to the button. Preserve keyboard activation.
+const power=$("#power");
+let beganOnPower=true;
+document.addEventListener("pointerdown",e=>{beganOnPower=power.contains(e.target as Node)},true);
+power.onclick=e=>{
+  if(e.detail&&!beganOnPower)return;
+  state.power=!state.power;
+  void sync("set");
+};
 for(const channel of ["front","rear"] as const){
   $("#sw-"+channel).onclick=()=>{
     if(!state.power){state.power=true;state.front=channel==="front";state.rear=!state.front}
@@ -116,6 +161,37 @@ for(const el of document.querySelectorAll<HTMLInputElement>(".levels input")){
     render();
   };
   el.onchange=()=>sync("set");
+  // Use one physical vertical axis even when a browser lays out range inputs horizontally.
+  let active:number|undefined;
+  let start=0;
+  function move(e:PointerEvent){
+    const box=el.getBoundingClientRect();
+    const fraction=Math.min(1,Math.max(0,(box.bottom-11-e.clientY)/Math.max(1,box.height-22)));
+    const min=Number(el.min);
+    el.valueAsNumber=Math.round(min+fraction*(Number(el.max)-min));
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  el.onpointerdown=e=>{
+    if(el.disabled||busy||active!==undefined||!e.isPrimary||e.button!==0)return;
+    e.preventDefault();
+    active=e.pointerId;
+    start=el.valueAsNumber;
+    el.setPointerCapture(active);
+    move(e);
+  };
+  el.onpointermove=e=>{if(active===e.pointerId)move(e)};
+  el.onpointerup=e=>{
+    if(active!==e.pointerId)return;
+    move(e);
+    active=undefined;
+    if(start!==el.valueAsNumber)void sync("set");
+  };
+  el.onlostpointercapture=el.onpointercancel=e=>{
+    if(active!==e.pointerId)return;
+    active=undefined;
+    el.valueAsNumber=start;
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+  };
 }
 for(const el of document.querySelectorAll<HTMLButtonElement>("[data-action]")){
   el.onclick=()=>{

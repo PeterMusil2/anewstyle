@@ -14,6 +14,7 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
   <meta name="apple-mobile-web-app-title" content="AnewStyle"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="color-scheme" content="only dark"/>
   <meta name="theme-color" content="#101114"/>
   <title>AnewStyle · {t.title}</title>
 </head>
@@ -29,8 +30,20 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
 <main data-labels={JSON.stringify(t)}>
   <header><img src="/as-control.svg" width="64" height="64" alt="AnewStyle"/>
     <div><small>AnewStyle <span>Web Control</span></small><h1>{t.name}</h1></div>
+    <button id="manage" hidden aria-label={t.manage} aria-haspopup="dialog">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="3" width="15" height="26" rx="3"/><path d="M10 25h3M24 10v10m-5-5h10"/></svg>
+    </button>
     <a id="language" href={lang==="cs"?"/en/p/":"/p/"}>{lang==="cs"?"EN":"CS"}</a>
   </header>
+  <dialog id="access-panel" aria-labelledby="access-title">
+    <h2 id="access-title">{t.manage}</h2>
+    <p>{t.how}</p>
+    <output id="temporary" aria-live="polite"></output>
+    <p id="feedback" role="status"></p>
+    <button id="issue" class="primary">{t.issue}</button>
+    <button id="revoke">{t.revoke}</button>
+    <button id="close">{t.close}</button>
+  </dialog>
   <p id="status" role="status">{t.loading}</p>
   <section id="gate">
     <form hidden>
@@ -49,8 +62,14 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
       <div class="tracks">
         {["front","rear"].map((k,i)=><div class:list={["channel",k]}>
           <svg aria-hidden="true"><use href={"#"+k}/></svg>
-          <div class="levels"><input aria-label={t[k]} id={i?"level":"face"} type="range" min="1" max="100" />
-            {i===1&&<input id="temp" aria-label={t.temp} type="range" min="0" max="100"/>}
+          <div class="levels">
+            {(i?["level","temp"]:["face"]).map(id=>
+              <div class:list={["slider",{kelvin:id==="temp"}]}>
+                <input id={id} type="range" min={id==="temp"?0:1} max="100"
+                  aria-label={id==="temp"?t.temp:t[k]} aria-orientation="vertical"/>
+                <span class="rail" aria-hidden="true"></span>
+              </div>
+            )}
           </div>
           <button role="switch" id={"sw-"+k} aria-label={t[k]}><span></span></button>
         </div>)}
@@ -65,25 +84,36 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
 <script src="../lib/panel-ui.ts"></script>
 </body></html>
 <style>
-  :global(html){color-scheme:dark;background:#101114}
+  :global(html){color-scheme:only dark;background:#101114;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{background:#101114;color:#f8f6f2;font:16px/1.35 system-ui,sans-serif;min-height:100svh}
   main{margin:auto;max-width:430px;padding:max(12px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom))}
   main:has(#controller:not([hidden])){display:flex;flex-direction:column;height:100svh;box-sizing:border-box}
   header,#status,nav,#leave{flex:none}
   #controller{display:flex;flex-direction:column;flex:1;min-height:0}
   header{display:flex;align-items:center;gap:8px;margin-left:-10px}
+  #manage{margin-left:auto;background:none;color:#edcc90}
+  #manage svg{width:26px;height:26px}
+  #manage:not([hidden])+a{margin-left:0}
+  dialog{position:fixed;inset:0;margin:auto;padding:22px;width:min(90vw,360px);max-height:90svh;overflow:auto;background:#18191c;color:#faf8f3;border:1px solid #736143;border-radius:16px}
+  dialog::backdrop{background:rgba(0,0,0,.7)}
+  dialog h2{font-size:20px;font-weight:600}
+  dialog p{margin-block:12px;font-size:15px}
+  dialog button{width:100%;margin-top:8px}
+  #temporary{display:block;color:#ffdfa7;font:600 clamp(15px,4.2vw,21px)/1.6 monospace;user-select:all;overflow-wrap:anywhere}
+  @media(max-width:365px){header{gap:3px}header img{width:42px;height:42px}header small{font-size:12px}header a{padding-inline:6px}}
   header small{font-weight:600;color:#edcc90;letter-spacing:.03em}
   header small span{color:#c7cbd0;font-weight:400}
   h1{font-size:clamp(20px,5vw,25px);font-weight:600;letter-spacing:-.03em}
   a{margin-left:auto;padding:14px 10px;color:#edcc90}
   #status{min-height:24px;color:#dfc89f;font-size:14px;text-align:center;margin:6px auto}
+  button,input{-webkit-appearance:none;appearance:none;font:inherit;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent}
   button{display:grid;place-items:center;min-height:48px;min-width:44px;background:#232428;color:#efd093;border-radius:14px;cursor:pointer;touch-action:manipulation}
   [hidden]{display:none!important}
   :focus-visible{outline:3px solid currentColor;outline-offset:3px}
   #gate{margin:28px auto;max-width:330px}
   #gate button,#claim,#leave{width:100%;margin-top:12px}
   #gate form{margin-bottom:20px}
-  #claim{background:#212226;border:1px solid #918775;border-radius:10px;padding:12px}
+  #claim{font-size:16px;background:#212226;border:1px solid #918775;border-radius:10px;padding:12px}
   button.primary{background:#e6c283;color:#131416;font-weight:600}
   svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:36px;height:36px}
   #surface{--off:#999;--switch:#976928;width:min(78%,285px);min-width:212px;flex:1;min-height:270px;max-height:560px;margin:clamp(12px,calc(10svh - 40px),32px) auto;border-radius:10px;color:#ffdfa7;display:flex;flex-direction:column;align-items:center;padding:3% 6% 4%;background:#27282a;border:1px solid #968767}
@@ -93,20 +123,24 @@ const t=Object.fromEntries(Object.entries(ui[lang]).filter(([k])=>k.startsWith("
   #power{width:56px;height:56px;padding:0;border-radius:50%;background:transparent;color:inherit;touch-action:manipulation}
   #power:focus-visible{outline:2px solid currentColor;outline-offset:2px}
   .tracks,.levels{display:flex;width:100%;min-height:0;flex:1}
-  .channel{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .channel{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
   .front{flex:1;border-right:1px solid color-mix(in srgb,currentColor 32%,transparent)}
   .rear{flex:2}
   .levels{justify-content:space-around;align-items:stretch}
-  .levels input{appearance:none;writing-mode:vertical-lr;direction:rtl;width:48px;height:100%;min-height:0;cursor:pointer;touch-action:none;border-radius:18px;color:inherit;background:linear-gradient(to top,currentColor var(--pct),var(--off) var(--pct)) center / 6px 100% no-repeat}
-  .levels input:disabled{opacity:.43}
-  #temp{background:linear-gradient(to top,#ff9935,#ffdb9c,#fff9ed,#abd9ff) center / 28px 100% no-repeat;clip-path:inset(0 0 round 18px)}
-  .levels input::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border-radius:50%;background:currentColor}
-  #temp::-webkit-slider-thumb{background:transparent;border:3px solid #29292e}
-  .levels input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:currentColor;border:0}
-  #temp::-moz-range-thumb{background:transparent;border:3px solid #29292e}
+  /* Native input handles focus, keys and assistive technology. The visible
+     track and thumb use the same coordinates on WebKit and Chromium. */
+  .slider{position:relative;flex:0 1 48px;min-width:44px;min-height:0;touch-action:none}
+  .slider input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;touch-action:none;cursor:pointer;writing-mode:vertical-lr;direction:rtl}
+  .rail{pointer-events:none;position:absolute;inset:0;margin:auto;width:6px;border-radius:20px;background:linear-gradient(to top,currentColor var(--pct),var(--off) var(--pct))}
+  .rail:after{content:"";box-sizing:border-box;position:absolute;left:50%;bottom:var(--pct);width:22px;height:22px;transform:translate(-50%,var(--pct));background:currentColor;border-radius:50%}
+  .kelvin .rail{width:28px;background:linear-gradient(to top,#ff9935,#ffdb9c,#fff9ed,#abd9ff)}
+  .kelvin .rail:after{background:transparent;border:3px solid #29292e}
+  .slider input:disabled+.rail{opacity:.43}
+  .slider input:focus-visible+.rail{outline:2px solid currentColor;outline-offset:6px}
+  @media(forced-colors:active){.rail{display:none}.slider input{opacity:1;appearance:auto}}
   button[role=switch]{background:none;width:50px;color:inherit}
-  button[role=switch] span{width:43px;height:18px;border-radius:16px;background:#737378}
-  button[role=switch] span:after{content:"";display:block;width:24px;height:24px;margin-top:-3px;border-radius:50%;background:#ddd}
+  button[role=switch] span{display:block;width:43px;height:18px;border-radius:16px;background:#737378}
+  button[role=switch] span:after{content:"";display:block;position:relative;width:24px;height:24px;margin-top:-3px;border-radius:50%;background:#ddd}
   button[aria-checked=true] span{background:var(--switch)}
   button[aria-checked=true] span:after{margin-left:19px;background:#ffe5ad}
   nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}

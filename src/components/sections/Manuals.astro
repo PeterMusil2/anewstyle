@@ -1,5 +1,6 @@
 ---
 import { statSync } from "node:fs";
+import ManualAccess from "./ManualAccess.astro";
 import Icon from "../icons/Icon.astro";
 import SectionHeader from "../ui/SectionHeader.astro";
 import ManualThumbnail from "./ManualThumbnail.astro";
@@ -144,6 +145,7 @@ const actionClass = "mt-auto inline-flex items-center gap-2 self-start pt-2 text
         </ul>
       </div>
     </div>
+    <ManualAccess lang={lang} />
   </div>
 </section>
 

@@ -1,0 +1,104 @@
+---
+import Button from "../ui/Button.astro";
+import { useTranslations, type Lang } from "../../i18n/utils";
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+---
+<details id="access" class="border-t border-line pt-4" data-nosnippet>
+  <summary class="cursor-pointer py-3 font-bold text-gold">{t("access.summary")}</summary>
+  <form class="mt-4" autocomplete="off">
+    <label for="access-code" class="block text-sm font-bold">{t("access.label")}</label>
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+      <input id="access-code" type="password" inputmode="numeric" required pattern="[0-9]{4}" maxlength="4"
+        autocomplete="off" aria-describedby="access-status" class="min-h-13 w-36 border border-line-bold bg-ink px-4 text-xl tracking-caps text-fg" />
+      <Button type="submit">{t("access.submit")}</Button>
+    </div>
+  </form>
+  <p id="access-status" class="mt-3 text-fg" role="status" aria-live="polite"
+    data-invalid={t("access.invalid")} data-busy={t("access.busy")} data-limit={t("access.limit")}
+    data-error={t("access.error")} data-progress={t("access.progress")} data-ready={t("access.ready")}></p>
+  <div data-result hidden>
+    <h3 class="mt-2 text-xl font-bold" tabindex="-1"></h3>
+    <p class="mt-2 mb-4 max-w-prose text-fg-muted">{t("access.update")}</p>
+    <Button data-get>{t("access.download")}</Button>
+  </div>
+</details>
+<script>
+  import { unlock, assemble, type Access } from "../../lib/manual-access";
+  const root=document.querySelector<HTMLDetailsElement>("#access")!;
+  const form=root.querySelector("form")!;
+  const input=form.querySelector("input")!;
+  const submit=form.querySelector("button")!;
+  const status=root.querySelector<HTMLElement>("#access-status")!;
+  const result=root.querySelector<HTMLElement>("[data-result]")!;
+  const title=result.querySelector("h3")!;
+  const button=result.querySelector("button")!;
+  let current:Access|undefined;
+  let generation=0;
+  let timer=0;
+  function reset(){
+    generation++;
+    clearTimeout(timer);
+    current=undefined;
+    input.value="";
+    input.removeAttribute("aria-invalid");
+    form.hidden=false;
+    result.hidden=true;
+    title.textContent=status.textContent="";
+    button.disabled=submit.disabled=false;
+  }
+  window.addEventListener("pagehide",reset);
+  root.addEventListener("toggle",()=>{if(!root.open)reset()});
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(submit.disabled)return;
+    const id=++generation;
+    submit.disabled=true;
+    status.textContent=status.dataset.busy!;
+    input.removeAttribute("aria-invalid");
+    const body=JSON.stringify({code:input.value});
+    input.value="";
+    try {
+      const r=await fetch("/api/manual-access",{method:"POST",headers:{"Content-Type":"application/json"},body,cache:"no-store",redirect:"error"});
+      if(id!==generation)return;
+      if(!r.ok){
+        status.textContent=(r.status===429?status.dataset.limit:r.status===403?status.dataset.invalid:status.dataset.error)!;
+        if(r.status===403)input.setAttribute("aria-invalid","true");
+        input.focus();
+        return;
+      }
+      const access=await unlock((await r.json()).key);
+      if(id!==generation)return;
+      current=access;
+      status.textContent="";
+      form.hidden=true;
+      result.hidden=false;
+      title.textContent=access.name.replace(/\.apk$/,"").replace("-"," ")+" · Android · "+(access.size/1e6).toLocaleString(document.documentElement.lang,{maximumFractionDigits:1})+" MB";
+      title.focus();
+      timer=window.setTimeout(reset,300000);
+    }catch{if(id===generation)status.textContent=status.dataset.error!}
+    finally{if(id===generation)submit.disabled=false}
+  });
+  button.addEventListener("click",async()=>{
+    if(!current||button.disabled)return;
+    const id=generation;
+    const access=current;
+    button.disabled=true;
+    status.textContent=status.dataset.progress!;
+    try{
+      const data=await assemble(access,async path=>{
+        const res=await fetch(path,{redirect:"error"});
+        if(!res.ok)throw Error("download");
+        return res.arrayBuffer();
+      });
+      if(id!==generation)return;
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(new Blob([data],{type:"application/vnd.android.package-archive"}));
+      link.download=access.name;
+      document.body.append(link);link.click();link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      status.textContent=status.dataset.ready!;
+    }catch{if(id===generation)status.textContent=status.dataset.error!}
+    finally{if(id===generation)button.disabled=false}
+  });
+</script>

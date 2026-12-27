@@ -16,7 +16,7 @@ export async function onRequest({request,env}:{request:Request;env:Env}){
   if(request.headers.get("Origin")!==url.origin||request.headers.get("Content-Type")!=="application/json")return reply(403,{error:"origin"});
   if(Number(request.headers.get("Content-Length"))>1024)return reply(413,{error:"invalid"});
   const input=await request.json().catch(()=>null) as {tag:string;action:string;code?:string;state?:Light}|null;
-  if(!input||!["read","claim","set"].includes(input.action)||!/^AS[A-Z0-9]{6,24}$/.test(input.tag))return reply(400,{error:"invalid"});
+  if(!input||!["read","claim","check","set"].includes(input.action)||!/^AS[A-Z0-9]{6,24}$/.test(input.tag))return reply(400,{error:"invalid"});
   const db=env.PANEL_OWNER;
   if(!db||!env.PANEL_TUYA)return reply(503,{error:"config"});
   try{
@@ -24,9 +24,15 @@ export async function onRequest({request,env}:{request:Request;env:Env}){
     if(input.tag!==c.tag)return reply(404,{error:"tag"});
     const owner=await hash(c.tag+":"+c.device+":"+c.claimHash);
     const now=Date.now();
-    if(input.action==="claim"){
+    if(input.action==="claim"||input.action==="check"){
       const code=String(input.code||"").replace(/[ -]/g,"").toUpperCase();
       if(!/^[A-F0-9]{32}$/.test(code)||await hash(code)!==c.claimHash)return reply(403,{error:"denied"});
+      // Only before activation. Never return panel values or a session from the connectivity check.
+      if(input.action==="check"){
+        if(await db.prepare("SELECT 1 FROM panel_sessions WHERE owner=?").bind(owner).first())return reply(409,{error:"claimed"});
+        await operate(c);
+        return reply(200,{ready:true});
+      }
       const state=await operate(c);
       const session=crypto.randomUUID().replace(/-/g,"");
       const r=await db.prepare("INSERT OR IGNORE INTO panel_sessions(owner,session,expires,busy) VALUES (?,?,?,0)")

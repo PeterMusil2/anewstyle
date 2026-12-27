@@ -41,7 +41,8 @@ export async function operate(c:Connection,desired?:Light,send:typeof fetch=fetc
     const signed=c.client+token+t+method+"\n"+await hash(body)+"\n\n"+path;
     const sign=hex(await crypto.subtle.sign("HMAC",key,utf.encode(signed))).toUpperCase();
     const res=await send(host+path,{method,headers:{client_id:c.client,t,sign,sign_method:"HMAC-SHA256",
-      ...(token?{access_token:token}:{}),"Content-Type":"application/json"},body:body||undefined,redirect:"error",signal:AbortSignal.timeout(8000)});
+      ...(token?{access_token:token}:{}),"Content-Type":"application/json"},body:body||undefined,redirect:"manual",signal:AbortSignal.timeout(8000)});
+    // Workers support manual redirects. Reject every non-2xx response before parsing.
     if(!res.ok)throw Error("cloud");
     const j=await res.json() as {success:boolean;result:any};
     if(!j.success){cached=undefined;throw Error("cloud")}

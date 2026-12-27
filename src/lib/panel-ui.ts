@@ -78,7 +78,7 @@ async function sync(action="read"){
   }catch(e){
     const key=e instanceof Error?e.message:"cloud";
     control.hidden=true;gate.hidden=false;
-    form.hidden=!["login","denied"].includes(key);
+    form.hidden=!(["login","denied"].includes(key)||(action==="claim"&&key!=="claimed"));
     $("#retry").hidden=false;$("#preview").hidden=false;
     message(key);
   }finally{

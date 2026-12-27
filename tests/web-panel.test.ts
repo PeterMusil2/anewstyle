@@ -18,6 +18,7 @@ test("no command on read, property code mapping and no command when offline",asy
   let online=true;
   const posts:any[]=[];
   const fetcher=async (path:string,opts:RequestInit)=>{
+    expect(opts.redirect).toBe("manual");
     if(opts.body)posts.push(JSON.parse(JSON.parse(String(opts.body)).properties));
     return Response.json({success:true,result:path.includes("/token?")?{access_token:"test-only",expire_time:3600}:path.endsWith("properties")?{properties:props}:{is_online:online}});
   };
@@ -57,10 +58,15 @@ test("owner claim is atomic, scoped to tag and expires",async()=>{
     headers:{origin:"https://anewstyle.cz","Content-Type":"application/json",cookie},body:JSON.stringify({action,code:claim,tag:panel,state:s})})});
   try{
     expect((await call("claim","",tag,"0000")).status).toBe(403);
+    expect((await call("check","",tag,"0000")).status).toBe(403);
+    const check=await call("check");
+    expect(check.headers.has("set-cookie")).toBe(false);
+    expect(await check.json()).toEqual({ready:true});
     const ok=await call("claim");
     expect(ok.status).toBe(200);
     const cookie=ok.headers.get("set-cookie")!.split(";")[0];
     expect((await call("claim")).status).toBe(409);
+    expect((await call("check")).status).toBe(409);
     expect((await call("read",cookie)).status).toBe(200);
     expect((await call("read",cookie,"AS000000")).status).toBe(404);
     expect(writes).toBe(0);
@@ -70,4 +76,15 @@ test("owner claim is atomic, scoped to tag and expires",async()=>{
     expect((await call("set",cookie)).status).toBe(401);
     expect(writes).toBe(1);
   }finally{globalThis.fetch=original;db.close()}
+});
+
+test("reject a redirect on the Tuya token endpoint without following it",async()=>{
+  let calls=0;
+  const redirect=async (_url:string,opts:RequestInit)=>{
+    calls++;
+    expect(opts.redirect).toBe("manual");
+    return Response.redirect("https://example.invalid/",302);
+  };
+  await expect(operate({region:"we",client:"redirect-test",secret:"mock",device:"panel123"},undefined,redirect as any)).rejects.toThrow("cloud");
+  expect(calls).toBe(1);
 });

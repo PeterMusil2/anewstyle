@@ -124,6 +124,8 @@ export function initSurfacePreview() {
       const stone = pattern.startsWith("stone-");
       poster.toggleAttribute("data-rotated", stone !== landscape);
       poster.toggleAttribute("data-low-light", lighting === "off");
+      poster.dataset.split = sizes.querySelector("input[data-stacked]:checked")
+        ? (landscape ? "vertical" : "horizontal") : "";
       poster.hidden = !photo;
       showStatus("loading");
     }

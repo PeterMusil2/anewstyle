@@ -58,10 +58,10 @@ const selectClass = "min-h-11 w-full min-w-0 border border-line-strong bg-ink-90
       {sizeGroups.map(({ label, options }) => (
         <div class="grid content-start gap-1.5" role="group" aria-label={label}>
           <p class="text-xs text-fg-muted" aria-hidden="true">{label}</p>
-          {options.map(({ id, label: size }) => (
+          {options.map(({ id, label: size, stacked }) => (
             <label class="flex min-h-11 cursor-pointer items-center gap-1.5 border border-line-strong bg-ink-900 px-1.5 text-xs font-bold text-fg transition-colors hover:border-gold has-checked:border-gold has-checked:bg-gold/12 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold sm:gap-2.5 sm:px-3 sm:text-sm">
-              <input type="radio" name="surface-size" value={id} checked={id === "xxxl"} class="size-4 shrink-0 accent-gold" />
-              {size}
+              <input type="radio" name="surface-size" value={id} checked={id === "xxxl"} data-stacked={stacked || undefined} class="size-4 shrink-0 accent-gold" />
+              <span class="min-w-0 leading-tight">{size}</span>
             </label>
           ))}
         </div>

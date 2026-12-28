@@ -37,7 +37,7 @@ export const getStaticPaths = (() => surfaces.flatMap((pattern) =>
 
 export const GET: APIRoute<Props> = async ({ props: { pattern, option, state, variant } }) => {
   const { format, landscape, frame } = variant;
-  const model = await renderSurfaceModel(pattern, option.panels, state, format, landscape, frame);
+  const model = await renderSurfaceModel(pattern, option, state, format, landscape, frame);
   return new Response(new Uint8Array(model), {
     headers: { "Content-Type": format === "usdz" ? "model/vnd.usdz+zip" : "model/gltf-binary" },
   });

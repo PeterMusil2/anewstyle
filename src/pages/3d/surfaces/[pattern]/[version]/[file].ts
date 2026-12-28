@@ -5,7 +5,7 @@ import { renderSurfaceTexture, renderSurfaceWebModel } from "../../../../../lib/
 
 type Props = { pattern: SurfacePattern } & (
   { kind: "texture"; state: "off" | "on" } |
-  { kind: "model"; state: SurfaceState; panels: (typeof surfacePanelOptions)[number]["panels"]; landscape: boolean }
+  { kind: "model"; state: SurfaceState; option: (typeof surfacePanelOptions)[number]; landscape: boolean }
 );
 
 export const getStaticPaths = (() => surfaces.flatMap((pattern) => {
@@ -18,7 +18,7 @@ export const getStaticPaths = (() => surfaces.flatMap((pattern) => {
     ...surfacePanelOptions.flatMap((option) => SURFACE_STATES.flatMap((state) =>
       [false, true].map((landscape) => ({
         params: { ...params, file: surfaceModelFile(option.id, state, "glb", landscape) },
-        props: { pattern, kind: "model", state, panels: option.panels, landscape } satisfies Props,
+        props: { pattern, kind: "model", state, option, landscape } satisfies Props,
       })),
     )),
   ];
@@ -29,6 +29,6 @@ export const GET: APIRoute<Props> = async ({ props }) => {
     const bytes = await renderSurfaceTexture(props.pattern, props.state);
     return new Response(new Uint8Array(bytes), { headers: { "Content-Type": "image/jpeg" } });
   }
-  const model = await renderSurfaceWebModel(props.pattern.category, props.panels, props.state, props.landscape);
+  const model = await renderSurfaceWebModel(props.pattern.category, props.option, props.state, props.landscape);
   return new Response(new Uint8Array(model), { headers: { "Content-Type": "model/gltf-binary" } });
 };

@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import sharp from "sharp";
-import { getStonePanelSets, PANEL_WIDTH_MM } from "../src/lib/prices";
+import { unzipSync } from "three/addons/libs/fflate.module.js";
+import { getPanelSets, PANEL_WIDTH_MM } from "../src/lib/prices";
 import {
   surfaceFrame,
   surfaceFrameColor,
   surfaceModelPath,
   surfacePanelLayout,
   surfacePanelOptions,
-  SURFACE_PANEL_HEIGHT_MM,
   SURFACE_DEFAULT_FRAME,
   SURFACE_DEFAULT_ORIENTATION,
   SURFACE_DEFAULT_STATE,
@@ -17,7 +17,9 @@ import {
 } from "../src/lib/surface-ar";
 import { mineralSurfaces, stoneSurfaces, surfaces } from "../src/lib/surface-catalog";
 import { renderSurfaceModel, surfaceModelFaces } from "../src/lib/surface-models";
-import { getStaticPaths } from "../src/pages/3d/surfaces/[pattern]/[file]";
+import { GET, getStaticPaths } from "../src/pages/3d/surfaces/[pattern]/[file]";
+
+const squareDuo = surfacePanelOptions.find((option) => option.label === "SQUARE DUO")!;
 
 describe("surface preview and AR", () => {
   test("starts the first web model and texture alongside the library and reuses a loaded texture", async () => {
@@ -77,11 +79,13 @@ describe("surface preview and AR", () => {
     expect(css).toMatch(/\.surface-preview__body \{[\s\S]*?overflow: auto;/);
   });
 
-  test("all patterns have every standard-height format and lighting state on both platforms", () => {
+  test("all patterns have every catalog format and lighting state on both platforms", () => {
     expect(surfacePanelOptions.filter((option) => !option.set).map((option) => option.id)).toEqual(Object.keys(PANEL_WIDTH_MM));
-    expect(surfacePanelOptions.filter((option) => option.set).map((option) => option.id)).toEqual(
-      getStonePanelSets("cs").filter((set) => set.heightMm === SURFACE_PANEL_HEIGHT_MM).map((set) => set.id),
-    );
+    expect(squareDuo).toMatchObject({ id: "xxxl-xxxl-1200", set: true, stacked: true, heightMm: 1200 });
+    const setIds = surfacePanelOptions.filter((option) => option.set).map((option) => option.id);
+    for (const category of ["stone", "mineral"] as const) {
+      expect(setIds).toEqual(getPanelSets("cs", category).map((set) => set.id));
+    }
     const routes = getStaticPaths();
     const urls = new Set(routes.map(({ params }) => `/3d/surfaces/${params.pattern}/${params.file}`));
     const frames = Object.keys(SURFACE_FRAME_COLORS) as SurfaceFrame[];
@@ -136,26 +140,65 @@ describe("surface preview and AR", () => {
       expect(layout.panels[0]).toEqual({
         left: -PANEL_WIDTH_MM[size] / 2,
         right: PANEL_WIDTH_MM[size] / 2,
+        bottom: 0,
+        top: 2400,
         uLeft: 0,
         uRight: PANEL_WIDTH_MM[size] / PANEL_WIDTH_MM.xxxl,
+        vTop: 0,
+        vBottom: 1,
       });
     }
   });
 
-  test("sets cut a single continuous decor with physical seams between the panels", () => {
-    for (const { panels } of surfacePanelOptions.filter((option) => option.set)) {
-      const layout = surfacePanelLayout(panels);
+  test("side-by-side sets cut a single continuous decor with physical seams between the panels", () => {
+    for (const option of surfacePanelOptions.filter((option) => option.set && !option.stacked)) {
+      const { panels } = option;
+      const layout = surfacePanelLayout(option);
       expect(layout.panels).toHaveLength(panels.length);
       expect(layout.panels[0].uLeft).toBe(0);
       expect(layout.panels.at(-1)?.uRight).toBe(1);
       for (const [index, current] of layout.panels.entries()) {
         expect(current.right - current.left).toBe(PANEL_WIDTH_MM[panels[index]]);
+        expect(current).toMatchObject({ bottom: 0, top: 2400, vTop: 0, vBottom: 1 });
         const next = layout.panels[index + 1];
         if (!next) break;
         expect(next.left - current.right).toBe(50);
         expect(next.uLeft).toBe(current.uRight);
       }
-      expect(surfaceModelFaces(panels, "stone").decor).toHaveLength(panels.length);
+      expect(surfaceModelFaces(option, "stone").decor).toHaveLength(panels.length);
+    }
+  });
+
+  test("SQUARE DUO stacks two 1200 mm squares and leaves exactly 50 mm outside the decor", () => {
+    const layout = surfacePanelLayout(squareDuo);
+    expect(layout.width).toBe(1200);
+    expect(layout.height).toBe(2450);
+    const common = { left: -600, right: 600, uLeft: 0, uRight: 1 };
+    expect(layout.panels).toEqual([
+      { ...common, bottom: 1250, top: 2450, vTop: 0, vBottom: 0.5 },
+      { ...common, bottom: 0, top: 1200, vTop: 0.5, vBottom: 1 },
+    ]);
+    for (const category of ["stone", "mineral"] as const) {
+      const portrait = surfaceModelFaces(squareDuo, category);
+      expect(portrait.decor).toHaveLength(2);
+      // The 3 mm frame crops the source texture equally on both sides of the cut.
+      for (const [index, face] of portrait.decor.entries()) {
+        const panel = layout.panels[index];
+        face.points.forEach(([x, y], i) => {
+          const [u, v] = face.uv![i];
+          expect(Math.abs(x)).toBeCloseTo(0.597, 6);
+          expect(y).toBeCloseTo(i < 2 ? panel.bottom / 1000 + 0.003 : panel.top / 1000 - 0.003, 6);
+          expect(u).toBeCloseTo((x + 0.6) / 1.2, 6);
+          expect(v).toBeCloseTo(panel.vTop + (panel.top / 1000 - y) / 2.4, 6);
+        });
+      }
+      const rotated = surfaceModelFaces(squareDuo, category, true);
+      expect(rotated.decor.map((face) => face.uv)).toEqual(portrait.decor.map((face) => face.uv));
+      const points = rotated.frame.flatMap((face) => face.points);
+      expect(Math.min(...points.map(([x]) => x))).toBeCloseTo(-1.225, 6);
+      expect(Math.max(...points.map(([x]) => x))).toBeCloseTo(1.225, 6);
+      expect(Math.min(...points.map(([x]) => Math.abs(x)))).toBeCloseTo(0.025, 6);
+      expect(Math.max(...points.map(([, y]) => y))).toBeCloseTo(1.2, 6);
     }
   });
 
@@ -172,20 +215,22 @@ describe("surface preview and AR", () => {
 
   test("DELUXE places a separate Halo behind each panel and along both sides of every gap", () => {
     for (const category of ["stone", "mineral"] as const) {
-      for (const { panels } of surfacePanelOptions.filter((option) => option.set)) {
-        const layout = surfacePanelLayout(panels);
-        const base = surfaceModelFaces(panels, category);
-        const deluxe = surfaceModelFaces(panels, category, false, true);
+      for (const option of surfacePanelOptions.filter((option) => option.set)) {
+        const layout = surfacePanelLayout(option);
+        const base = surfaceModelFaces(option, category);
+        const deluxe = surfaceModelFaces(option, category, false, true);
         expect(base.halo).toHaveLength(0);
         expect(deluxe.frame).toEqual(base.frame);
         expect(deluxe.decor).toEqual(base.decor);
-        expect(deluxe.halo).toHaveLength(panels.length * 8);
+        expect(deluxe.halo).toHaveLength(option.panels.length * 8);
         const rear = Math.min(...deluxe.frame.flatMap((face) => face.points.map(([, , z]) => z)));
-        for (const [index, { left, right }] of layout.panels.entries()) {
+        for (const [index, { left, right, bottom, top }] of layout.panels.entries()) {
           const ring = deluxe.halo.slice(index * 8, index * 8 + 8);
           const points = ring.flatMap((face) => face.points);
           expect(Math.min(...points.map(([x]) => x))).toBeCloseTo(left / 1000 - 0.1);
           expect(Math.max(...points.map(([x]) => x))).toBeCloseTo(right / 1000 + 0.1);
+          expect(Math.min(...points.map(([, y]) => y))).toBeCloseTo(bottom / 1000 - 0.1);
+          expect(Math.max(...points.map(([, y]) => y))).toBeCloseTo(top / 1000 + 0.1);
           expect(points.every(([, , z]) => z > rear && z < 0)).toBe(true);
         }
       }
@@ -241,6 +286,26 @@ describe("surface preview and AR", () => {
     expect(model.materials[1].extensions.KHR_materials_unlit).toEqual({});
     const texture = 28 + jsonLength + model.bufferViews[model.images[0].bufferView].byteOffset;
     expect([...bytes.subarray(texture, texture + 2)]).toEqual([0xff, 0xd8]);
+  });
+
+  test("Quick Look routes export SQUARE DUO in metres with the horizontal gap and the correct frame depth", async () => {
+    const routes = getStaticPaths();
+    for (const pattern of [stoneSurfaces[0], mineralSurfaces[0]]) {
+      const path = surfaceModelPath(pattern.id, squareDuo.id, "deluxe", "usdz");
+      const route = routes.find(({ params }) => `/3d/surfaces/${params.pattern}/${params.file}` === path)!;
+      const response = await GET({ props: route.props } as Parameters<typeof GET>[0]);
+      expect(response.headers.get("Content-Type")).toBe("model/vnd.usdz+zip");
+      const files = unzipSync(new Uint8Array(await response.arrayBuffer()));
+      const scene = new TextDecoder().decode(files["model.usda"]);
+      expect(scene).toContain("metersPerUnit = 1");
+      const frame = scene.match(/def Mesh "Frame"[\s\S]*?point3f\[\] points = \[([^\]]+)\]/)![1];
+      const vertices = [...frame.matchAll(/\(([^)]+)\)/g)].map(([, tuple]) => tuple.split(", ").map(Number));
+      const rear = vertices.filter(([, , z]) => z === (pattern.category === "stone" ? -0.034 : -0.038));
+      expect([...new Set(rear.map(([x]) => x))].sort((a, b) => a - b)).toEqual([-0.6, 0.6]);
+      expect([...new Set(rear.map(([, y]) => y))].sort((a, b) => a - b)).toEqual([0, 1.2, 1.25, 2.45]);
+      expect(scene).toContain('def Mesh "Halo"');
+      expect(files["halo.png"]).toBeDefined();
+    }
   });
 
   test("packs the same geometry with its texture into an aligned Quick Look asset", async () => {

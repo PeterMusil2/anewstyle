@@ -2,15 +2,14 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { zipSync } from "three/addons/libs/fflate.module.js";
-import { surfaceFrameColor, surfacePanelLayout, surfaceWebTextureFile, SURFACE_DEFAULT_FRAME, type SurfaceFrame, type SurfaceState } from "./surface-ar";
+import { surfaceFrameColor, surfacePanelLayout, surfaceWebTextureFile, SURFACE_DEFAULT_FRAME, type SurfaceFrame, type SurfacePanelSpec, type SurfaceState } from "./surface-ar";
 import { panelHaloFaces, panelHaloTexture } from "./surface-halo";
 import type { SurfacePattern } from "./surface-catalog";
-import type { SizeKey } from "./prices";
 
 type Face = { points: number[][]; uv?: number[][]; normal: number[] };
 
 export function surfaceModelFaces(
-  panels: readonly SizeKey[],
+  panels: SurfacePanelSpec,
   category: SurfacePattern["category"],
   landscape = false,
   deluxe = false,
@@ -21,18 +20,20 @@ export function surfaceModelFaces(
   const frame: Face[] = [];
   const decor: Face[] = [];
   const halo: Face[] = [];
-  for (const { left, right, uLeft, uRight } of layout.panels) {
+  for (const { left, right, bottom, top, uLeft, uRight, vTop, vBottom } of layout.panels) {
     const x0 = left / 1000;
     const x1 = right / 1000;
-    if (deluxe) halo.push(...panelHaloFaces(x0, x1, height, back + 0.001));
+    const y0 = bottom / 1000;
+    const y1 = top / 1000;
+    if (deluxe) halo.push(...panelHaloFaces(x0, x1, y0, y1, back + 0.001));
     const border = 0.003;
     const front = 0;
     const quad = (l: number, r: number, b: number, t: number, z: number) =>
       [[l, b, z], [r, b, z], [r, t, z], [l, t, z]];
     const faceNormal = [0, 0, 1];
-    const corners = quad(x0, x1, 0, height, front);
-    const rear = quad(x0, x1, 0, height, back);
-    const inner = quad(x0 + border, x1 - border, border, height - border, front);
+    const corners = quad(x0, x1, y0, y1, front);
+    const rear = quad(x0, x1, y0, y1, back);
+    const inner = quad(x0 + border, x1 - border, y0 + border, y1 - border, front);
     const sideNormals = [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]];
     corners.forEach((point, i) => {
       const next = (i + 1) % 4;
@@ -41,11 +42,11 @@ export function surfaceModelFaces(
     });
     frame.push({ points: rear.reverse(), normal: [0, 0, -1] });
     const du = (uRight - uLeft) * border / (x1 - x0);
-    const dv = border / height;
+    const dv = (vBottom - vTop) * border / (y1 - y0);
     decor.push({
       points: inner,
       normal: faceNormal,
-      uv: [[uLeft + du, 1 - dv], [uRight - du, 1 - dv], [uRight - du, dv], [uLeft + du, dv]],
+      uv: [[uLeft + du, vBottom - dv], [uRight - du, vBottom - dv], [uRight - du, vTop + dv], [uLeft + du, vTop + dv]],
     });
   }
   if (landscape) {
@@ -272,7 +273,7 @@ def Xform "Panel" {
 
 export async function renderSurfaceModel(
   pattern: SurfacePattern,
-  panels: readonly SizeKey[],
+  panels: SurfacePanelSpec,
   state: SurfaceState,
   format: "glb" | "usdz",
   landscape = false,
@@ -289,7 +290,7 @@ export async function renderSurfaceModel(
 
 export async function renderSurfaceWebModel(
   category: SurfacePattern["category"],
-  panels: readonly SizeKey[],
+  panels: SurfacePanelSpec,
   state: SurfaceState,
   landscape = false,
 ) {

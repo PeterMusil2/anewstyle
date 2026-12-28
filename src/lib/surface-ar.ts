@@ -1,6 +1,6 @@
-import { getStonePanelSets, PANEL_WIDTH_MM, type SizeKey } from "./prices";
+import { getStonePanelSets, PANEL_HEIGHT_MM, PANEL_WIDTH_MM, type SizeKey } from "./prices";
 
-export const SURFACE_PANEL_HEIGHT_MM = 2400;
+export const SURFACE_PANEL_HEIGHT_MM = PANEL_HEIGHT_MM;
 export const SURFACE_SET_GAP_MM = 50;
 export const SURFACE_STATES = ["off", "deluxe", "on"] as const;
 export type SurfaceState = (typeof SURFACE_STATES)[number];
@@ -38,20 +38,47 @@ export const surfacePanelOptions = [
     label: size.toUpperCase(),
     panels: [size] as readonly SizeKey[],
     set: false,
+    stacked: false,
+    heightMm: SURFACE_PANEL_HEIGHT_MM,
   })),
-  // Surface assets currently use a 2400 mm tall master.
-  ...getStonePanelSets("cs").filter((set) => set.heightMm === SURFACE_PANEL_HEIGHT_MM)
-    .map(({ id, label, panels }) => ({ id, label, panels, set: true })),
+  // Both materials share the same 2400 mm master, including split-height sets.
+  ...getStonePanelSets("cs").filter((set) => set.totalHeightMm === SURFACE_PANEL_HEIGHT_MM)
+    .map(({ id, label, panels, stacked, heightMm }) => ({ id, label, panels, stacked, heightMm, set: true })),
 ];
 
-export function surfacePanelLayout(panels: readonly SizeKey[]) {
+export type SurfacePanelSpec = readonly SizeKey[] | {
+  panels: readonly SizeKey[];
+  stacked: boolean;
+  heightMm: number;
+};
+
+export function surfacePanelLayout(spec: SurfacePanelSpec) {
+  const { panels, stacked, heightMm } = "panels" in spec
+    ? spec : { panels: spec, stacked: false, heightMm: SURFACE_PANEL_HEIGHT_MM };
+  const gaps = Math.max(0, panels.length - 1) * SURFACE_SET_GAP_MM;
+  if (stacked) {
+    const width = PANEL_WIDTH_MM[panels[0]];
+    const height = panels.length * heightMm + gaps;
+    return {
+      width,
+      height,
+      // Geometry starts at the floor, texture coordinates at the top of the decor.
+      panels: panels.map((_, index) => {
+        const top = height - index * (heightMm + SURFACE_SET_GAP_MM);
+        return {
+          left: -width / 2, right: width / 2, bottom: top - heightMm, top,
+          uLeft: 0, uRight: 1, vTop: index / panels.length, vBottom: (index + 1) / panels.length,
+        };
+      }),
+    };
+  }
   const decorWidth = panels.reduce((sum, size) => sum + PANEL_WIDTH_MM[size], 0);
-  const width = decorWidth + Math.max(0, panels.length - 1) * SURFACE_SET_GAP_MM;
+  const width = decorWidth + gaps;
   const textureWidth = Math.max(PANEL_WIDTH_MM.xxxl, decorWidth);
   let offset = 0;
   return {
     width,
-    height: SURFACE_PANEL_HEIGHT_MM,
+    height: heightMm,
     // Physical gaps only affect placement. Each panel takes an adjoining part
     // of the master decor and keeps its full catalog width.
     panels: panels.map((size, index) => {
@@ -61,8 +88,12 @@ export function surfacePanelLayout(panels: readonly SizeKey[]) {
       return {
         left: start + gapOffset - width / 2,
         right: offset + gapOffset - width / 2,
+        bottom: 0,
+        top: heightMm,
         uLeft: start / textureWidth,
         uRight: offset / textureWidth,
+        vTop: 0,
+        vBottom: 1,
       };
     }),
   };

@@ -7,9 +7,9 @@ const rampEnd = 1 - rampStart;
 const textureSize = 128;
 
 /** Sample the same wall-spill gradient at a fixed metric distance on every panel. */
-export function panelHaloFaces(left: number, right: number, height: number, z: number) {
+export function panelHaloFaces(left: number, right: number, bottom: number, top: number, z: number) {
   const xs = [left - spread, left, right, right + spread];
-  const ys = [-spread, 0, height, height + spread];
+  const ys = [bottom - spread, bottom, top, top + spread];
   const uvStops = [0, rampStart, rampEnd, 1];
   const faces: { points: number[][]; normal: number[]; uv: number[][] }[] = [];
   for (let y = 0; y < 3; y++) {

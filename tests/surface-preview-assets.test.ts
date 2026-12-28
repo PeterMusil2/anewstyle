@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { surfacePanelOptions, SURFACE_STATES, surfaceWebModelPath, surfaceWebTexturePath } from "../src/lib/surface-ar";
+import { surfaceModelPath, surfacePanelOptions, SURFACE_STATES, surfaceWebModelPath, surfaceWebTexturePath } from "../src/lib/surface-ar";
 import { mineralSurfaces, stoneSurfaces, surfaces } from "../src/lib/surface-catalog";
 import { renderSurfaceModel, renderSurfaceWebModel } from "../src/lib/surface-models";
+import { GET as getNative, getStaticPaths as nativePaths } from "../src/pages/3d/surfaces/[pattern]/[file]";
 import { GET, getStaticPaths } from "../src/pages/3d/surfaces/[pattern]/[version]/[file]";
 
 function decodeGlb(model: Uint8Array) {
@@ -42,6 +43,42 @@ describe("shared browser preview assets", () => {
       }
       expect(surfaceWebTexturePath(id, "deluxe")).toBe(surfaceWebTexturePath(id, "on"));
       expect(surfaceWebTexturePath(id, "off")).not.toBe(surfaceWebTexturePath(id, "on"));
+    }
+  });
+
+  test("SQUARE DUO uses the same stacked geometry in browser and Android route output", async () => {
+    const duo = surfacePanelOptions.find((option) => option.label === "SQUARE DUO")!;
+    const nativeRoutes = nativePaths();
+    for (const pattern of [stoneSurfaces[0], mineralSurfaces[0]]) {
+      for (const landscape of [false, true]) {
+        const path = surfaceModelPath(pattern.id, duo.id, "deluxe", "glb", landscape);
+        const route = nativeRoutes.find(({ params }) => `/3d/surfaces/${params.pattern}/${params.file}` === path)!;
+        const preview = surfaceWebModelPath(pattern.id, duo.id, "deluxe", landscape);
+        const nativeResponse = await getNative({ props: route.props } as Parameters<typeof getNative>[0]);
+        const webResponse = await GET({ props: byUrl.get(preview) } as Parameters<typeof GET>[0]);
+        const native = decodeGlb(new Uint8Array(await nativeResponse.arrayBuffer()));
+        const web = decodeGlb(new Uint8Array(await webResponse.arrayBuffer()));
+        expect(web.json.accessors).toEqual(native.json.accessors);
+        for (const { bufferView } of native.json.accessors) {
+          expect(web.view(bufferView).equals(native.view(bufferView))).toBe(true);
+        }
+        const [frame, decor, halo] = web.json.meshes[0].primitives;
+        expect(web.json.accessors[decor.attributes.POSITION].count).toBe(12);
+        expect(web.json.accessors[halo.attributes.POSITION].count).toBe(2 * 8 * 6);
+        const bounds = web.json.accessors[frame.attributes.POSITION];
+        expect(bounds.max[0] - bounds.min[0]).toBeCloseTo(landscape ? 2.45 : 1.2, 6);
+        expect(bounds.max[1] - bounds.min[1]).toBeCloseTo(landscape ? 1.2 : 2.45, 6);
+        const positions = web.view(bounds.bufferView);
+        const rearEdges = new Set<number>();
+        for (let i = 0; i < positions.length; i += 12) {
+          if (positions.readFloatLE(i + 8) < 0) {
+            rearEdges.add(Math.round(1000 * positions.readFloatLE(i + (landscape ? 0 : 4))));
+          }
+        }
+        expect([...rearEdges].sort((a, b) => a - b)).toEqual(
+          landscape ? [-1225, -25, 25, 1225] : [0, 1200, 1250, 2450],
+        );
+      }
     }
   });
 

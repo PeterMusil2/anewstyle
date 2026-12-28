@@ -10,7 +10,7 @@ import {
   sizes,
   type Lang,
 } from "./site-data";
-import { getStonePanelSets, type PanelCategory } from "./prices";
+import { getPanelSets, type PanelCategory } from "./prices";
 import { useTranslations } from "../i18n/utils";
 
 export function panelPageStructuredData(
@@ -94,8 +94,8 @@ export function panelPageStructuredData(
 
   const products = panelCategory ? productsFor(panelCategory) : [];
   const setLabel = useTranslations(lang)("price.set");
-  const sets = panelCategory === "stone"
-    ? getStonePanelSets(lang).flatMap((set) => set.prices.map((price) => ({
+  const sets = panelCategory
+    ? getPanelSets(lang, panelCategory).flatMap((set) => set.prices.map((price) => ({
         "@type": "Product",
         "@id": `${pageUrl}#set-${set.id}-${price.version.toLowerCase()}`,
         name: `${setLabel} ${set.label} – ${price.version}`,
@@ -103,8 +103,8 @@ export function panelPageStructuredData(
         brand,
         manufacturer: { "@id": organizationId },
         category: lang === "cs" ? "Designové interiérové osvětlení" : "Designer interior lighting",
-        material: categories.stone.material,
-        image: categories.stone.image,
+        material: categories[panelCategory].material,
+        image: categories[panelCategory].image,
         url: `${pageUrl}#price-list`,
         offers: {
           "@type": "Offer",

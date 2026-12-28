@@ -356,7 +356,7 @@ collections:
           widget: boolean
       - name: setPriceNote
         label: Poznámka k ceně setu
-        hint: Zobrazuje se pod cenou tohoto provedení v ceníku setů kamenných panelů.
+        hint: Zobrazuje se pod cenou tohoto provedení v ceníku setů kamenných i minerálních panelů.
         widget: object
         required: false
         fields:
@@ -367,9 +367,32 @@ collections:
       hint: Kombinace a ceny za celý set bez DPH na stránce Svítící kamenné panely.
       widget: list
       fields:
+      - { name: label, label: Název setu, hint: "Společný název pro český a anglický ceník kamenných panelů. Prázdné pole zobrazí kombinaci velikostí.", widget: string, required: false }
+      - { name: heightMm, label: Výška panelů v mm, hint: "Výška všech panelů v setu v náhledu kamenného ceníku. Prázdné pole použije 2 400 mm.", widget: number, value_type: int, min: 1, default: 2400, required: false }
       - name: panels
         label: Panely v setu
         hint: Přidejte jednu položku za každý panel, ve stejném pořadí jako v náhledu.
+        widget: list
+        min: 2
+        field: { name: size, label: Velikost, widget: select, options: [{ label: L, value: l }, { label: XL, value: xl }, { label: XXL, value: xxl }, { label: XXXL, value: xxxl }] }
+      - name: prices
+        label: Cena za celý set v Kč bez DPH
+        widget: object
+        fields:
+        - { name: SLIM, label: SLIM, widget: number, value_type: int, min: 1 }
+        - { name: BASIC, label: BASIC, widget: number, value_type: int, min: 1 }
+        - { name: DELUXE, label: DELUXE, widget: number, value_type: int, min: 1 }
+    - name: mineralSets
+      label: Sety minerálních panelů
+      hint: Kombinace a ceny za celý set bez DPH na stránce Svítící minerální panely.
+      widget: list
+      required: false
+      fields:
+      - { name: label, label: Název setu, hint: "Společný název pro český a anglický ceník minerálních panelů. Prázdné pole zobrazí kombinaci velikostí.", widget: string, required: false }
+      - { name: heightMm, label: Výška panelů v mm, hint: "Výška všech panelů v setu v náhledu minerálního ceníku. Prázdné pole použije 2 400 mm.", widget: number, value_type: int, min: 1, default: 2400, required: false }
+      - name: panels
+        label: Panely v setu
+        hint: Přidejte jednu položku za každý panel, ve stejném pořadí jako v náhledu minerálního ceníku.
         widget: list
         min: 2
         field: { name: size, label: Velikost, widget: select, options: [{ label: L, value: l }, { label: XL, value: xl }, { label: XXL, value: xxl }, { label: XXXL, value: xxxl }] }

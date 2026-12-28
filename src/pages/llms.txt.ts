@@ -20,9 +20,26 @@ const section = (data: SiteData, lang: Lang): string => {
         `| ${version.name} | ${price.size} (${price.dimensionsMm} mm) | ${czk(price.priceExclVat)} | ${czk(price.priceInclVat)} |`,
     ),
   );
-  const setRows = data.stoneSets.flatMap((set) => set.prices.map((price) =>
-    `| ${price.version} | ${set.label} | ${czk(price.priceExclVat)} | ${czk(price.priceInclVat)} |`,
-  ));
+  const setLabel = useTranslations(lang)("price.set");
+  const setSection = (categoryId: "stone" | "mineral", sets: SiteData["stoneSets"]) => {
+    const category = data.panelCategories.find(({ id }) => id === categoryId);
+    const rows = sets.flatMap((set) => set.prices.map((price) =>
+      `| ${price.version} | ${set.label} | ${czk(price.priceExclVat)} | ${czk(price.priceInclVat)} |`,
+    ));
+    if (!category || !rows.length) return [];
+
+    return [
+      `## ${setLabel} – ${category.name}`,
+      "",
+      `| ${h.version} | ${setLabel} | ${h.excl} | ${h.incl} |`,
+      "| --- | --- | ---: | ---: |",
+      ...rows,
+      "",
+      ...new Set(sets.flatMap((set) => set.prices
+        .flatMap((price) => price.note ? [`- ${price.version} – ${price.note}`] : []))),
+      "",
+    ];
+  };
 
   const mineralRows = data.versions.flatMap((version) =>
     version.prices.map(
@@ -60,17 +77,7 @@ const section = (data: SiteData, lang: Lang): string => {
     `| --- | ${data.versions.map(() => ":---:").join(" | ")} |`,
     ...featureRows,
     "",
-    ...(setRows.length ? [
-      `## ${useTranslations(lang)("price.set")} – ${data.panelCategories[0].name}`,
-      "",
-      `| ${h.version} | ${useTranslations(lang)("price.set")} | ${h.excl} | ${h.incl} |`,
-      "| --- | --- | ---: | ---: |",
-      ...setRows,
-      "",
-      ...new Set(data.stoneSets.flatMap((set) => set.prices
-        .flatMap((price) => price.note ? [`- ${price.version} – ${price.note}`] : []))),
-      "",
-    ] : []),
+    ...setSection("stone", data.stoneSets),
     `## ${h.mineralPrices}`,
     "",
     `${h.surcharge}: ${data.mineralSurcharge.map((s) => `${s.size} +${czk(s.surchargeExclVat)}`).join(", ")}.`,
@@ -80,6 +87,7 @@ const section = (data: SiteData, lang: Lang): string => {
     "| --- | --- | ---: | ---: |",
     ...mineralRows,
     "",
+    ...setSection("mineral", data.mineralSets),
     `## ${h.patterns}`,
     "",
     data.patternsNote,

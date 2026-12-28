@@ -7,6 +7,7 @@ import {
   surfaceModelPath,
   surfacePanelLayout,
   surfacePanelOptions,
+  SURFACE_PANEL_HEIGHT_MM,
   SURFACE_DEFAULT_FRAME,
   SURFACE_DEFAULT_ORIENTATION,
   SURFACE_DEFAULT_STATE,
@@ -76,10 +77,10 @@ describe("surface preview and AR", () => {
     expect(css).toMatch(/\.surface-preview__body \{[\s\S]*?overflow: auto;/);
   });
 
-  test("all patterns have every size, price-list set and lighting state on both platforms", () => {
+  test("all patterns have every standard-height format and lighting state on both platforms", () => {
     expect(surfacePanelOptions.filter((option) => !option.set).map((option) => option.id)).toEqual(Object.keys(PANEL_WIDTH_MM));
     expect(surfacePanelOptions.filter((option) => option.set).map((option) => option.id)).toEqual(
-      getStonePanelSets("cs").map((set) => set.id),
+      getStonePanelSets("cs").filter((set) => set.heightMm === SURFACE_PANEL_HEIGHT_MM).map((set) => set.id),
     );
     const routes = getStaticPaths();
     const urls = new Set(routes.map(({ params }) => `/3d/surfaces/${params.pattern}/${params.file}`));
@@ -142,7 +143,7 @@ describe("surface preview and AR", () => {
   });
 
   test("sets cut a single continuous decor with physical seams between the panels", () => {
-    for (const { panels } of getStonePanelSets("cs")) {
+    for (const { panels } of surfacePanelOptions.filter((option) => option.set)) {
       const layout = surfacePanelLayout(panels);
       expect(layout.panels).toHaveLength(panels.length);
       expect(layout.panels[0].uLeft).toBe(0);
@@ -171,7 +172,7 @@ describe("surface preview and AR", () => {
 
   test("DELUXE places a separate Halo behind each panel and along both sides of every gap", () => {
     for (const category of ["stone", "mineral"] as const) {
-      for (const { panels } of getStonePanelSets("cs")) {
+      for (const { panels } of surfacePanelOptions.filter((option) => option.set)) {
         const layout = surfacePanelLayout(panels);
         const base = surfaceModelFaces(panels, category);
         const deluxe = surfaceModelFaces(panels, category, false, true);

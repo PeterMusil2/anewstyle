@@ -6,7 +6,7 @@
  */
 import prices from "../../data/prices.json";
 import type { PricesData } from "./PriceList.types";
-import { getStonePanelSets, MINERAL_FEATURE_KEYS, PANEL_WIDTH_MM, priceFor, type PanelCategory, type SizeKey } from "../../lib/prices";
+import { getPanelSets, MINERAL_FEATURE_KEYS, PANEL_HEIGHT_MM, PANEL_WIDTH_MM, priceFor, type PanelCategory, type SizeKey } from "../../lib/prices";
 import Button from "../ui/Button.astro";
 import ScaleFigure from "../ui/ScaleFigure.astro";
 import Icon from "../icons/Icon.astro";
@@ -43,8 +43,7 @@ const previewCategories: PanelCategory[] = panelCategory ? [panelCategory] : ["s
 const previewImage = (size: SizeKey, category: PanelCategory) =>
   `/images/priceList/${size}${category === "mineral" ? "-art-stone" : ""}.avif`;
 
-const PANEL_HEIGHT = 2400;
-const dims = (width: number) => `${PANEL_HEIGHT} × ${width} mm`;
+const dims = (width: number) => `${PANEL_HEIGHT_MM} × ${width} mm`;
 
 const featureLabel = (key: string) => t(`price.feature${key}` as TranslationKey);
 const categoryFeatureLabel = (key: string, category: PanelCategory) =>
@@ -91,20 +90,28 @@ const cheapest = (key: SizeKey, category: PanelCategory) =>
 const getTierPrice = (tier: (typeof tiers)[number], category: PanelCategory) =>
   category === "mineral" ? tier.mineralPrice : tier.price;
 
-const sets = panelCategory === "stone" ? getStonePanelSets(lang) : [];
+const sets = panelCategory ? getPanelSets(lang, panelCategory) : [];
 const catalogChoices = [
-  sizes.map((size) => ({ ...size, set: undefined, caption: dims(size.width) })),
-  sets.map((set, index) => ({
-    key: `set-${index}` as const,
-    label: set.label,
-    width: set.panels.reduce((total, size) => total + PANEL_WIDTH_MM[size], 0),
-    aria: "price.set" as const,
-    set,
-    caption: `${PANEL_HEIGHT} × (${set.panels.map((size) => PANEL_WIDTH_MM[size]).join(" + ")}) mm`,
-  })),
+  sizes.map((size) => ({ ...size, set: undefined, caption: dims(size.width), shortCaption: `${size.width} mm` })),
+  sets.map((set, index) => {
+    const widths = set.panels.map((panel) => PANEL_WIDTH_MM[panel]);
+    const short = set.heightMm !== PANEL_HEIGHT_MM && widths.every((width) => width === widths[0]);
+    const caption = short
+      ? `${widths.length} × (${set.heightMm} × ${widths[0]} mm)`
+      : `${set.heightMm} × (${widths.join(" + ")}) mm`;
+    return {
+      key: `set-${index}` as const,
+      label: set.label,
+      width: set.widthMm,
+      aria: "price.set" as const,
+      set,
+      caption,
+      shortCaption: short ? caption : `${set.widthMm} mm`,
+    };
+  }),
 ];
 const activeSetRules = sets.map((_, index) =>
-  `.price-catalog__body--sets:has(input[name="stone-set"][value="set-${index}"]:checked) [data-size]:not([data-size="set-${index}"]) { display: none; }`,
+  `.price-catalog__body--sets:has(input[name="panel-set"][value="set-${index}"]:checked) [data-size]:not([data-size="set-${index}"]) { display: none; }`,
 ).join("\n");
 
 ---
@@ -168,30 +175,30 @@ const activeSetRules = sets.map((_, index) =>
         </h3>
         {mode === 0 && <p class="hidden text-xs text-fg-muted lg:block">{t("price.underText")}</p>}
       </div>
-      <div class:list={["grid gap-2 lg:gap-3", mode === 1 ? "grid-cols-3" : "grid-cols-4"]}>
+      <div class:list={["grid gap-2 lg:gap-3", mode === 1 && "grid-cols-2 sm:grid-cols-4", mode === 0 && "grid-cols-4"]}>
         {
           choices.map((size, index) => (
             <label class="group relative flex min-h-14 min-w-0 cursor-pointer items-center justify-center gap-3 border border-line bg-ink-900 px-2 py-2.5 short:py-2 transition-colors duration-200 hover:border-line-strong has-checked:border-gold has-checked:bg-gold/12 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold sm:justify-start sm:px-4 lg:gap-4">
               <input
                 type="radio"
-                name={size.set ? "stone-set" : "size"}
+                name={size.set ? "panel-set" : "size"}
                 value={size.key}
                 checked={index === 0}
                 aria-label={size.set ? size.label : t(size.aria)}
                 class="sr-only"
               />
-              <span class="hidden h-11 w-6 shrink-0 items-end justify-center gap-px sm:flex short:h-9" aria-hidden="true">
+              <span class:list={["hidden h-11 w-6 shrink-0 justify-center gap-px sm:flex short:h-9", size.set?.stacked ? "flex-col items-center" : "items-end"]} aria-hidden="true">
                 {(size.set?.panels.map((panel) => PANEL_WIDTH_MM[panel]) ?? [size.width]).map((width) => (
                   <span
-                    class="block h-full bg-ink-700 shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-colors group-has-checked:bg-gold"
-                    style={`width: ${width / PANEL_HEIGHT * 190}%`}
+                    class:list={["block bg-ink-700 shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-colors group-has-checked:bg-gold", size.set?.stacked ? "aspect-square h-[calc(50%-0.5px)]" : "h-full"]}
+                    style={size.set?.stacked ? undefined : `width: ${width / PANEL_HEIGHT_MM * 190}%`}
                   />
                 ))}
               </span>
               <span class="flex min-w-0 flex-col items-center gap-1 sm:items-start">
-                <span class="whitespace-nowrap text-lg leading-none font-black tracking-[0.04em] lg:text-xl">{size.label}</span>
-                <span class="truncate text-[0.625rem] leading-tight text-fg-muted sm:text-xs">
-                  <span class="sm:hidden">{size.width} mm</span><span class="hidden sm:inline">{size.caption}</span>
+                <span class:list={["text-center leading-none font-black tracking-[0.04em] sm:text-left", size.set ? "text-sm lg:text-lg" : "whitespace-nowrap text-lg lg:text-xl"]}>{size.label}</span>
+                <span class="text-center text-[0.625rem] leading-tight text-fg-muted sm:text-left sm:text-xs">
+                  <span class="sm:hidden">{size.shortCaption}</span><span class="hidden sm:inline">{size.caption}</span>
                 </span>
                 <span class="hidden truncate text-xs leading-tight font-bold text-gold group-has-checked:text-gold-light lg:block">
                   {size.set
@@ -228,7 +235,9 @@ const activeSetRules = sets.map((_, index) =>
         <div class="relative h-28 w-14 shrink-0">
           {
             choices.flatMap((size) => size.set ? [
-              <div class="absolute inset-0" data-size={size.key} data-size-preview aria-hidden="true"><StoneSetPreview panels={size.set.panels} /></div>,
+              <div class="absolute inset-0" data-size={size.key} data-size-preview aria-hidden="true">
+                <StoneSetPreview panels={size.set.panels} stacked={size.set.stacked} category={panelCategory ?? "stone"} />
+              </div>,
             ] : previewCategories.map((category) => (
               <img
                 src={previewImage(size.key, category)}
@@ -244,7 +253,7 @@ const activeSetRules = sets.map((_, index) =>
               />
             )))
           }
-          <ScaleFigure class="absolute bottom-0 left-0 z-10 aspect-[1.4/5.6] w-[33%]" />
+          {mode === 0 && <ScaleFigure class="absolute bottom-0 left-0 z-10 aspect-[1.4/5.6] w-[33%]" />}
         </div>
         <div class="flex min-w-0 flex-col gap-1.5">
           <p class="text-[0.6875rem] font-bold tracking-[0.2em] text-fg-muted uppercase">{t("price.previewAlt")}</p>
@@ -260,8 +269,10 @@ const activeSetRules = sets.map((_, index) =>
           <div class="relative aspect-[280/560] w-full max-w-36 short:max-w-28 tiny:max-w-22">
             {
               choices.flatMap((size) => size.set ? [
-              <div class="absolute inset-0" data-size={size.key} data-size-preview aria-hidden="true"><StoneSetPreview panels={size.set.panels} /></div>,
-            ] : previewCategories.map((category) => (
+                <div class="absolute inset-0" data-size={size.key} data-size-preview aria-hidden="true">
+                  <StoneSetPreview panels={size.set.panels} stacked={size.set.stacked} category={panelCategory ?? "stone"} />
+                </div>,
+              ] : previewCategories.map((category) => (
                 <img
                   src={previewImage(size.key, category)}
                   width="280"
@@ -277,7 +288,7 @@ const activeSetRules = sets.map((_, index) =>
               )))
             }
             <!-- Same proportion as the original site: 33 % of the preview width, bottom-left aligned. -->
-            <ScaleFigure class="absolute bottom-0 left-0 z-10 aspect-[1.4/5.6] w-[33%]" />
+            {mode === 0 && <ScaleFigure class="absolute bottom-0 left-0 z-10 aspect-[1.4/5.6] w-[33%]" />}
           </div>
           <p class="text-center text-xs text-fg-soft">
             {choices.map((size) => <span data-size={size.key}>{size.caption}</span>)}
@@ -353,7 +364,7 @@ const activeSetRules = sets.map((_, index) =>
                 <div class="flex items-center gap-3">
                   {mode === 1 ? choices.map(({ key, set }) => {
                     if (!set?.prices.some((price) => price.version === tier.title)) return null;
-                    const query = new URLSearchParams({ panel: "stone", set: set.id, version: tier.title });
+                    const query = new URLSearchParams({ panel: panelCategory ?? "stone", set: set.id, version: tier.title });
                     return <Button
                       data-size={key}
                       href={`${basePath}/?${query}#contact`}
@@ -438,4 +449,5 @@ const activeSetRules = sets.map((_, index) =>
   :global(html[data-panel-category="mineral"]) .price-catalog [data-price-type="stone"] {
     display: none;
   }
+
 </style>

@@ -39,7 +39,9 @@ export const surfacePanelOptions = [
     panels: [size] as readonly SizeKey[],
     set: false,
   })),
-  ...getStonePanelSets("cs").map(({ id, label, panels }) => ({ id, label, panels, set: true })),
+  // Surface assets currently use a 2400 mm tall master.
+  ...getStonePanelSets("cs").filter((set) => set.heightMm === SURFACE_PANEL_HEIGHT_MM)
+    .map(({ id, label, panels }) => ({ id, label, panels, set: true })),
 ];
 
 export function surfacePanelLayout(panels: readonly SizeKey[]) {

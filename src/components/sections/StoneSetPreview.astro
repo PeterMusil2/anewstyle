@@ -1,11 +1,19 @@
 ---
-import { stoneSetSeams, type SizeKey } from "../../lib/prices";
+import ScaleFigure from "../ui/ScaleFigure.astro";
+import { stoneSetSeams, type PanelCategory, type SizeKey } from "../../lib/prices";
 
-const { panels } = Astro.props as { panels: SizeKey[] };
+interface Props {
+  panels: SizeKey[];
+  stacked: boolean;
+  category: PanelCategory;
+}
+
+const { panels, stacked, category } = Astro.props;
+const image = `/images/priceList/xxxl${category === "mineral" ? "-art-stone" : ""}.avif`;
 ---
 
 <img
-  src="/images/priceList/xxxl.avif"
+  src={image}
   alt=""
   width="280"
   height="560"
@@ -15,8 +23,16 @@ const { panels } = Astro.props as { panels: SizeKey[] };
 />
 {stoneSetSeams(panels).map((position) => (
   <span
-    class="absolute inset-y-0 w-px -translate-x-1/2 bg-ink shadow-[1px_0_0_var(--color-line-strong)] lg:w-0.5"
-    style={`left: ${position}%`}
+    class:list={[
+      "absolute bg-ink",
+      stacked
+        ? "inset-x-0 h-0.5 -translate-y-1/2 shadow-[0_1px_0_var(--color-line-strong)] lg:h-1"
+        : "inset-y-0 w-px -translate-x-1/2 shadow-[1px_0_0_var(--color-line-strong)] lg:w-0.5",
+    ]}
+    style={stacked ? `top: ${position}%` : `left: ${position}%`}
     data-panel-seam
   />
 ))}
+<ScaleFigure class={stacked
+  ? "absolute bottom-0 left-0 z-10 h-[calc(100%*17/24)] w-auto"
+  : "absolute bottom-0 left-0 z-10 aspect-[1.4/5.6] w-[33%]"} />

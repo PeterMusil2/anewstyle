@@ -103,16 +103,48 @@
   ],
   "stoneSets": [
     {
+      "label": "L/L/L",
       "panels": ["l", "l", "l"],
       "prices": { "SLIM": 54300, "BASIC": 75700, "DELUXE": 86400 }
     },
     {
+      "label": "XL/XL",
       "panels": ["xl", "xl"],
       "prices": { "SLIM": 52400, "BASIC": 73900, "DELUXE": 82600 }
     },
     {
+      "label": "L/XXL",
       "panels": ["l", "xxl"],
       "prices": { "SLIM": 52400, "BASIC": 74200, "DELUXE": 82700 }
+    },
+    {
+      "label": "SQUARE DUO",
+      "heightMm": 1200,
+      "panels": ["xxxl", "xxxl"],
+      "prices": { "SLIM": 52400, "BASIC": 73900, "DELUXE": 82600 }
+    }
+  ],
+  "mineralSets": [
+    {
+      "label": "L/L/L",
+      "panels": ["l", "l", "l"],
+      "prices": { "SLIM": 64350, "BASIC": 85750, "DELUXE": 96450 }
+    },
+    {
+      "label": "XL/XL",
+      "panels": ["xl", "xl"],
+      "prices": { "SLIM": 62400, "BASIC": 83900, "DELUXE": 92600 }
+    },
+    {
+      "label": "L/XXL",
+      "panels": ["l", "xxl"],
+      "prices": { "SLIM": 62400, "BASIC": 84200, "DELUXE": 92700 }
+    },
+    {
+      "label": "SQUARE DUO",
+      "heightMm": 1200,
+      "panels": ["xxxl", "xxxl"],
+      "prices": { "SLIM": 62400, "BASIC": 83900, "DELUXE": 92600 }
     }
   ],
   "mineralSurcharge": {

@@ -345,7 +345,7 @@ const galleryPath = `${lang === "en" ? "/en/gallery/" : "/gallery/"}?filter=bonu
 
 <script>
   import { CONTACT_PHONE_PATTERN } from "../../lib/contact-automation";
-  import { getStonePanelSets } from "../../lib/prices";
+  import { getPanelSets } from "../../lib/prices";
   // Unlocks the gated bonus tiles in the gallery; read by Showroom.astro.
   const BONUS_KEY = "bonusContentUnlocked";
 
@@ -428,8 +428,8 @@ const galleryPath = `${lang === "en" ? "/en/gallery/" : "/gallery/"}?filter=bonu
     if (category && (requestedCategory === "mineral" || requestedCategory === "stone")) {
       category.value = requestedCategory;
     }
-    if (requestedCategory === "stone" && inquiry.has("set")) {
-      const set = getStonePanelSets(document.documentElement.lang === "en" ? "en" : "cs")
+    if ((requestedCategory === "stone" || requestedCategory === "mineral") && inquiry.has("set")) {
+      const set = getPanelSets(document.documentElement.lang === "en" ? "en" : "cs", requestedCategory)
         .find((candidate) => candidate.id === inquiry.get("set"));
       const version = set?.prices.find((price) => price.version === inquiry.get("version"));
       const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');

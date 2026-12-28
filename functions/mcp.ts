@@ -20,6 +20,7 @@ type Lang = "cs" | "en";
 type SiteData = Record<string, unknown> & {
   versions: { name: string; prices: { size: string }[] }[];
   stoneSets?: unknown[];
+  mineralSets?: unknown[];
   faq: { question: string; answer: string; answerMineral?: string }[];
   patterns: unknown[];
   mineralPatterns: unknown[];
@@ -66,7 +67,7 @@ const TOOLS = [
     name: "get_price_list",
     title: "Price list",
     description:
-      "Prices in CZK (excl. and incl. 21% VAT) of the ANEW STYLE illuminated stone and mineral panel versions SLIM, BASIC and DELUXE for sizes L–XXXL (mineral = stone price + per-size surcharge), plus the feature matrix.",
+      "Single-panel prices and whole-set prices for ANEW STYLE illuminated stone and mineral panels, in CZK excluding and including 21% VAT, plus the single-panel feature matrix. The optional size filter applies to single-panel prices.",
     inputSchema: {
       type: "object",
       properties: { ...langProperty, size: { type: "string", enum: SIZES } },
@@ -144,6 +145,7 @@ async function callTool(context: Context, name: string, args: Record<string, unk
         customSize: data.customSizeNote,
         panelCategories: data.panelCategories,
         stoneSets: data.stoneSets ?? [],
+        mineralSets: data.mineralSets ?? [],
         mineralSurcharge: size ? data.mineralSurcharge.filter((item) => item.size === size) : data.mineralSurcharge,
         versions: data.versions.map((version) => ({
           ...version,

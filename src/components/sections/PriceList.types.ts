@@ -17,12 +17,17 @@ interface Product {
   features: Record<string, boolean>;
 }
 
+interface PanelSet {
+  label?: string;
+  heightMm?: number;
+  panels: (keyof Price)[];
+  prices: Record<string, number>;
+}
+
 export interface PricesData {
   products: Product[];
-  stoneSets?: {
-    panels: (keyof Price)[];
-    prices: Record<string, number>;
-  }[];
+  stoneSets?: PanelSet[];
+  mineralSets?: PanelSet[];
   /** Added to every version's price for mineral panels, per size (Kč without VAT). */
   mineralSurcharge?: Price;
 }
